@@ -1,0 +1,26 @@
+/contracts/ @KristalPatel @Shreyaa2808
+/perception/ @KristalPatel
+/redteam/ @KristalPatel
+/datagen/ @KristalPatel
+/tests/perception/ @KristalPatel
+/tests/contracts/ @KristalPatel
+/data/dev/a/ @KristalPatel
+/data/test_scenarios/ @KristalPatel
+/trust/ @Shreyaa2808
+/store/ @Shreyaa2808
+/orchestrator/ @Shreyaa2808
+/app/ @Shreyaa2808
+/bench/ @Shreyaa2808
+/tests/trust/ @Shreyaa2808
+/tests/e2e/ @Shreyaa2808
+/data/dev/b/ @Shreyaa2808
+/data/test_extraction/ @Shreyaa2808
+/docs/*_A.md @KristalPatel
+/docs/perception.md @KristalPatel
+/docs/*_B.md @Shreyaa2808
+/docs/trust.md @Shreyaa2808
+/docs/demo.md @Shreyaa2808
+/requirements/perception.txt @KristalPatel
+/requirements/trust.txt @Shreyaa2808
+/README.md @Shreyaa2808
+/pyproject.toml @Shreyaa2808

@@ -1,0 +1,6 @@
+pydantic>=2,<3
+python-dateutil
+rapidfuzz
+PyYAML
+streamlit
+pytest
