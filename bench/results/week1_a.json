@@ -1,0 +1,2439 @@
+{
+ "summary": {
+  "baseline_b0": {
+   "by_group": {
+    "header": [
+     49,
+     60
+    ],
+    "event": [
+     54,
+     176
+    ],
+    "claim": [
+     0,
+     17
+    ]
+   },
+   "correct": 103,
+   "total": 253,
+   "accuracy": 0.4071
+  },
+  "without_preprocessing": {
+   "by_group": {
+    "header": [
+     60,
+     60
+    ],
+    "event": [
+     74,
+     176
+    ],
+    "claim": [
+     16,
+     17
+    ]
+   },
+   "correct": 150,
+   "total": 253,
+   "accuracy": 0.5929
+  },
+  "with_preprocessing": {
+   "by_group": {
+    "header": [
+     59,
+     60
+    ],
+    "event": [
+     168,
+     176
+    ],
+    "claim": [
+     15,
+     17
+    ]
+   },
+   "correct": 242,
+   "total": 253,
+   "accuracy": 0.9565
+  }
+ },
+ "docs": {
+  "baseline_b0": {
+   "A01.pdf": {
+    "correct": 32,
+    "expected": 41,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.6,
+    "supported": true,
+    "tags": [
+     "clean",
+     "digital",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "start",
+      "10:00",
+      "23:11"
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "end",
+      "13:00",
+      "10:00"
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "CE205-BTECH2",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "CE205-BTECH2",
+      "start",
+      "10:00",
+      "02:12"
+     ],
+     [
+      "event",
+      "CE205-BTECH2",
+      "end",
+      "13:00",
+      "10:00"
+     ],
+     [
+      "event",
+      "HS201-BTECH2",
+      "start",
+      "14:00",
+      "04:12"
+     ],
+     [
+      "event",
+      "HS201-BTECH2",
+      "end",
+      "17:00",
+      "14:00"
+     ]
+    ]
+   },
+   "A02.pdf": {
+    "correct": 4,
+    "expected": 11,
+    "extra_events": 1,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "digital",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "Corrigendum: End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "claim",
+      "claim1",
+      "kind",
+      "CORRECTS",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "target_ref",
+      "SVNIT/Acad/EndSem/214/2026-27",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "field",
+      "venue",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "old_value",
+      "LH-101",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "new_value",
+      "LH-204",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "event",
+      "CS201",
+      null
+     ]
+    ]
+   },
+   "A03.pdf": {
+    "correct": 15,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "clean",
+     "digital",
+     "separate_times",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "Make-up Examination Schedule, Even Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "MA502-MSC1",
+      "start",
+      "09:30",
+      "14:12"
+     ],
+     [
+      "event",
+      "MA502-MSC1",
+      "end",
+      "12:30",
+      "09:30"
+     ],
+     [
+      "event",
+      "MA504-MSC1",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "MA504-MSC1",
+      "start",
+      "09:30",
+      "16:12"
+     ],
+     [
+      "event",
+      "MA504-MSC1",
+      "end",
+      "12:30",
+      "09:30"
+     ],
+     [
+      "event",
+      "MA506-MSC1",
+      "start",
+      "14:00",
+      "18:12"
+     ],
+     [
+      "event",
+      "MA506-MSC1",
+      "end",
+      "17:00",
+      "14:00"
+     ]
+    ]
+   },
+   "A04.pdf": {
+    "correct": 4,
+    "expected": 6,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.0,
+    "supported": true,
+    "tags": [
+     "deadline",
+     "digital",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "Submission of Examination Forms, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "DEADLINE-2026-11-05",
+      "date",
+      "2026-11-05",
+      null
+     ]
+    ]
+   },
+   "A05.png": {
+    "correct": 4,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.3,
+    "supported": true,
+    "tags": [
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "course_code",
+      "CS301",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "venue",
+      "LH-202",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "course_code",
+      "CS303",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "venue",
+      "LH-202",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "course_code",
+      "CS305",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "date",
+      "2026-11-28",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "course_code",
+      "CS307",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "date",
+      "2026-12-01",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "venue",
+      "LH-203",
+      null
+     ]
+    ]
+   },
+   "A06.jpg": {
+    "correct": 4,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.2,
+    "supported": true,
+    "tags": [
+     "photo",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Schedule",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "course_code",
+      "MS114",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "start",
+      "11:15",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "end",
+      "12:45",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "course_code",
+      "MS116",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "start",
+      "11:15",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "end",
+      "12:45",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "course_code",
+      "MS118",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "start",
+      "11:15",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "end",
+      "12:45",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "venue",
+      "CA-31",
+      null
+     ]
+    ]
+   },
+   "A07.png": {
+    "correct": 4,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.4,
+    "supported": true,
+    "tags": [
+     "low_contrast",
+     "merged_cells",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "course_code",
+      "EC401",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "venue",
+      "LH-301",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "course_code",
+      "ME403",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "venue",
+      "LH-302",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "course_code",
+      "CE405",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "venue",
+      "CA-12",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "course_code",
+      "CH407",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "venue",
+      "CA-13",
+      null
+     ]
+    ]
+   },
+   "A08.pdf": {
+    "correct": 19,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "weekday_year_error",
+     "digital",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "MA101-BTECH1",
+      "start",
+      "10:00",
+      "23:11"
+     ],
+     [
+      "event",
+      "MA101-BTECH1",
+      "end",
+      "13:00",
+      "10:00"
+     ],
+     [
+      "event",
+      "PH102-BTECH1",
+      "weekday_printed",
+      "WED",
+      null
+     ]
+    ]
+   },
+   "A09.png": {
+    "correct": 4,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.2,
+    "supported": true,
+    "tags": [
+     "scan",
+     "devanagari_digits",
+     "hi"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "सेमेस्टर परीक्षा समय-सारणी 2026-27",
+      "સેમેસ્ટર પરીક્ષા समय-सारणी 2026-27"
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "course_code",
+      "MA201",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "course_code",
+      "CS201",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "course_code",
+      "EC203",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "venue",
+      "CA-30",
+      null
+     ]
+    ]
+   },
+   "A10.png": {
+    "correct": 4,
+    "expected": 11,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.6,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "scan",
+     "hi"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "परीक्षा स्थगन संबंधी सूचना",
+      "notice generated for CAVEAT testing - not an official SVNIT document"
+     ],
+     [
+      "claim",
+      "claim1",
+      "kind",
+      "SUPERSEDES",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "target_ref",
+      "SVNIT/Acad/EndSem/214/2026-27",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "field",
+      "date",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "old_value",
+      "2026-11-25",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "new_value",
+      "2026-11-27",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "event",
+      "CS201",
+      null
+     ]
+    ]
+   },
+   "A11.png": {
+    "correct": 5,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.5,
+    "supported": true,
+    "tags": [
+     "scan",
+     "gujarati_digits",
+     "gu"
+    ],
+    "wrong": [
+     [
+      "event",
+      "MA201-BTECH2",
+      "course_code",
+      "MA201",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "course_code",
+      "CS201",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "course_code",
+      "EC203",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "venue",
+      "CA-30",
+      null
+     ]
+    ]
+   },
+   "A12.jpg": {
+    "correct": 4,
+    "expected": 11,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.1,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "photo",
+     "gu"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "પરીક્ષા ફી ભરવાની તારીખમાં વધારો",
+      "Fictional notice generated for CAVEAT testing - not an official SVNIT document"
+     ],
+     [
+      "event",
+      "DEADLINE-2026-11-12",
+      "date",
+      "2026-11-12",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "kind",
+      "EXTENDS",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "target_ref",
+      "SVNIT/Acad/Fee/102/2026-27",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "field",
+      "date",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "old_value",
+      "2026-11-05",
+      null
+     ],
+     [
+      "claim",
+      "claim1",
+      "new_value",
+      "2026-11-12",
+      null
+     ]
+    ]
+   }
+  },
+  "without_preprocessing": {
+   "A01.pdf": {
+    "correct": 41,
+    "expected": 41,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "clean",
+     "digital",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A02.pdf": {
+    "correct": 11,
+    "expected": 11,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "digital",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A03.pdf": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "clean",
+     "digital",
+     "separate_times",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A04.pdf": {
+    "correct": 6,
+    "expected": 6,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "deadline",
+     "digital",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A05.png": {
+    "correct": 5,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.0,
+    "supported": true,
+    "tags": [
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "CS301-BTECH3",
+      "course_code",
+      "CS301",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS301-BTECH3",
+      "venue",
+      "LH-202",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "course_code",
+      "CS303",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS303-BTECH3",
+      "venue",
+      "LH-202",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "course_code",
+      "CS305",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "date",
+      "2026-11-28",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "CS305-BTECH3",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "course_code",
+      "CS307",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "date",
+      "2026-12-01",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS307-BTECH3",
+      "venue",
+      "LH-203",
+      null
+     ]
+    ]
+   },
+   "A06.jpg": {
+    "correct": 5,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.8,
+    "supported": true,
+    "tags": [
+     "photo",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "MS114-MBA1",
+      "course_code",
+      "MS114",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "start",
+      "11:15",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "end",
+      "12:45",
+      null
+     ],
+     [
+      "event",
+      "MS114-MBA1",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "course_code",
+      "MS116",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "start",
+      "11:15",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "end",
+      "12:45",
+      null
+     ],
+     [
+      "event",
+      "MS116-MBA1",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "course_code",
+      "MS118",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "start",
+      "11:15",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "end",
+      "12:45",
+      null
+     ],
+     [
+      "event",
+      "MS118-MBA1",
+      "venue",
+      "CA-31",
+      null
+     ]
+    ]
+   },
+   "A07.png": {
+    "correct": 5,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.9,
+    "supported": true,
+    "tags": [
+     "low_contrast",
+     "merged_cells",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "EC401-BTECH4",
+      "course_code",
+      "EC401",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "EC401-BTECH4",
+      "venue",
+      "LH-301",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "course_code",
+      "ME403",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "ME403-BTECH4",
+      "venue",
+      "LH-302",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "course_code",
+      "CE405",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CE405-BTECH4",
+      "venue",
+      "CA-12",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "course_code",
+      "CH407",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "CH407-BTECH4",
+      "venue",
+      "CA-13",
+      null
+     ]
+    ]
+   },
+   "A08.pdf": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "weekday_year_error",
+     "digital",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A09.png": {
+    "correct": 5,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.5,
+    "supported": true,
+    "tags": [
+     "scan",
+     "devanagari_digits",
+     "hi"
+    ],
+    "wrong": [
+     [
+      "event",
+      "MA201-BTECH2",
+      "course_code",
+      "MA201",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "course_code",
+      "CS201",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "course_code",
+      "EC203",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "venue",
+      "CA-30",
+      null
+     ]
+    ]
+   },
+   "A10.png": {
+    "correct": 10,
+    "expected": 11,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.7,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "scan",
+     "hi"
+    ],
+    "wrong": [
+     [
+      "claim",
+      "claim1",
+      "event",
+      "CS201",
+      null
+     ]
+    ]
+   },
+   "A11.png": {
+    "correct": 5,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.9,
+    "supported": true,
+    "tags": [
+     "scan",
+     "gujarati_digits",
+     "gu"
+    ],
+    "wrong": [
+     [
+      "event",
+      "MA201-BTECH2",
+      "course_code",
+      "MA201",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "course_code",
+      "CS201",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "course_code",
+      "EC203",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "venue",
+      "CA-30",
+      null
+     ]
+    ]
+   },
+   "A12.jpg": {
+    "correct": 11,
+    "expected": 11,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 2.3,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "photo",
+     "gu"
+    ],
+    "wrong": []
+   }
+  },
+  "with_preprocessing": {
+   "A01.pdf": {
+    "correct": 41,
+    "expected": 41,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "clean",
+     "digital",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A02.pdf": {
+    "correct": 11,
+    "expected": 11,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "digital",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A03.pdf": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "clean",
+     "digital",
+     "separate_times",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A04.pdf": {
+    "correct": 6,
+    "expected": 6,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.0,
+    "supported": true,
+    "tags": [
+     "deadline",
+     "digital",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A05.png": {
+    "correct": 29,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 6.9,
+    "supported": true,
+    "tags": [
+     "scan",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A06.jpg": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 7.9,
+    "supported": true,
+    "tags": [
+     "photo",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A07.png": {
+    "correct": 29,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 4.0,
+    "supported": true,
+    "tags": [
+     "low_contrast",
+     "merged_cells",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A08.pdf": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.1,
+    "supported": true,
+    "tags": [
+     "weekday_year_error",
+     "digital",
+     "en"
+    ],
+    "wrong": []
+   },
+   "A09.png": {
+    "correct": 20,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 8.3,
+    "supported": true,
+    "tags": [
+     "scan",
+     "devanagari_digits",
+     "hi"
+    ],
+    "wrong": [
+     [
+      "event",
+      "MA201-BTECH2",
+      "end",
+      "13:00",
+      "08:00"
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "end",
+      "13:00",
+      "01:00"
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "end",
+      "13:00",
+      "01:00"
+     ]
+    ]
+   },
+   "A10.png": {
+    "correct": 8,
+    "expected": 11,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 6.4,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "scan",
+     "hi"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "परीक्षा स्थगन संबंधी सूचना",
+      "परीक्षा स्थगन संबंधी quel"
+     ],
+     [
+      "claim",
+      "claim1",
+      "old_value",
+      "2026-11-25",
+      "2028-28-24"
+     ],
+     [
+      "claim",
+      "claim1",
+      "event",
+      "CS201",
+      null
+     ]
+    ]
+   },
+   "A11.png": {
+    "correct": 18,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 8.2,
+    "supported": true,
+    "tags": [
+     "scan",
+     "gujarati_digits",
+     "gu"
+    ],
+    "wrong": [
+     [
+      "event",
+      "MA201-BTECH2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "date",
+      "2026-11-25",
+      "2020-11-05"
+     ],
+     [
+      "event",
+      "CS201-BTECH2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "EC203-BTECH2",
+      "end",
+      "13:00",
+      "02:00"
+     ]
+    ]
+   },
+   "A12.jpg": {
+    "correct": 11,
+    "expected": 11,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 9.3,
+    "supported": true,
+    "tags": [
+     "change_notice",
+     "photo",
+     "gu"
+    ],
+    "wrong": []
+   }
+  }
+ }
+}
