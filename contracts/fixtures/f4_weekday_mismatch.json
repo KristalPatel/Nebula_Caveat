@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0",
+  "doc_id": "0404040404040404040404040404040404040404040404040404040404040404",
+  "source_name": "f4_weekday_mismatch.pdf",
+  "supported": true,
+  "unsupported_reason": null,
+  "language": "en",
+  "script": "Latin",
+  "ref_no": {
+    "raw": "SVNIT/Acad/EndSem/226/2026-27",
+    "value": "SVNIT/Acad/EndSem/226/2026-27",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "SVNIT/Acad/EndSem/226/2026-27"
+    }
+  },
+  "issue_date": {
+    "raw": "29.10.2026",
+    "value": "2026-10-29",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "29.10.2026"
+    }
+  },
+  "issuer": {
+    "raw": "Dean (Academic)",
+    "value": "Dean (Academic)",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "Dean (Academic)"
+    }
+  },
+  "title": {
+    "raw": "End Semester Examination Time Table, Odd Semester 2026-27",
+    "value": "End Semester Examination Time Table, Odd Semester 2026-27",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "End Semester Examination Time Table, Odd Semester 2026-27"
+    }
+  },
+  "academic_year": {
+    "raw": "2026-27",
+    "value": "2026-2027",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "2026-27"
+    }
+  },
+  "events": [
+    {
+      "event_id": "04040404:E1",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "PH102",
+        "value": "PH102",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "PH102"
+        }
+      },
+      "course_name": {
+        "raw": "Engineering Physics",
+        "value": "Engineering Physics",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "Engineering Physics"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3,
+        "branches": [
+          "ALL"
+        ]
+      },
+      "date": {
+        "raw": "25.11.2026",
+        "value": "2026-11-25",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "25.11.2026"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Tuesday",
+        "value": "TUE",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "Tuesday"
+        }
+      },
+      "start": {
+        "raw": "10:00 AM",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "10:00 AM"
+        }
+      },
+      "end": {
+        "raw": "01:00 PM",
+        "value": "13:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "01:00 PM"
+        }
+      },
+      "venue": {
+        "raw": "LH-101",
+        "value": "LH-101",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "LH-101"
+        }
+      }
+    }
+  ],
+  "claims": [],
+  "quality": {
+    "text_layer": 1.0,
+    "pages": 1.0
+  },
+  "engine": "native",
+  "seconds": 0.1,
+  "warnings": []
+}

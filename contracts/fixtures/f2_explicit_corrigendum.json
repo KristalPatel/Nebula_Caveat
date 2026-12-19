@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "doc_id": "0202020202020202020202020202020202020202020202020202020202020202",
+  "source_name": "f2_corrigendum.pdf",
+  "supported": true,
+  "unsupported_reason": null,
+  "language": "en",
+  "script": "Latin",
+  "ref_no": {
+    "raw": "SVNIT/Acad/EndSem/231/2026-27",
+    "value": "SVNIT/Acad/EndSem/231/2026-27",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "SVNIT/Acad/EndSem/231/2026-27"
+    }
+  },
+  "issue_date": {
+    "raw": "02.11.2026",
+    "value": "2026-11-02",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "02.11.2026"
+    }
+  },
+  "issuer": {
+    "raw": "Dean (Academic)",
+    "value": "Dean (Academic)",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "Dean (Academic)"
+    }
+  },
+  "title": {
+    "raw": "Corrigendum: End Semester Examination Time Table",
+    "value": "Corrigendum: End Semester Examination Time Table",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "Corrigendum: End Semester Examination Time Table"
+    }
+  },
+  "academic_year": {
+    "raw": "2026-27",
+    "value": "2026-2027",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "2026-27"
+    }
+  },
+  "events": [],
+  "claims": [
+    {
+      "claim_id": "02020202:C1",
+      "kind": "CORRECTS",
+      "target_ref": "SVNIT/Acad/EndSem/214/2026-27",
+      "target_date": "2026-10-26",
+      "field": "venue",
+      "old_value": "LH-101",
+      "new_value": "LH-204",
+      "event_id": "course:CS201",
+      "evidence": {
+        "page": 1,
+        "bbox": [
+          0.1,
+          0.3,
+          0.9,
+          0.36
+        ],
+        "snippet": "the venue of CS201 on 25.11.2026 stands changed from LH-101 to LH-204"
+      }
+    }
+  ],
+  "quality": {
+    "text_layer": 1.0,
+    "pages": 1.0
+  },
+  "engine": "native",
+  "seconds": 0.1,
+  "warnings": []
+}
