@@ -1,8 +1,9 @@
+
 [project]
 name = "caveat"
 version = "0.1.0"
 requires-python = ">=3.11"
-license = { text = "AGPL-3.0-or-later" }
+license = { text = "MIT" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

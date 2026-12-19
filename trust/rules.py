@@ -76,8 +76,8 @@ def r04_year(e: Event, result: ExtractionResult):
 
 def r05_not_before_issue(e: Event, result: ExtractionResult):
     day, issued = _date(_value(e.date)), _date(_value(result.issue_date))
-    if result.claims or not day or not issued:
-        return _result("R05", "not_run", "Change notice or date missing", e.date, e.event_id)
+    if not day or not issued:
+        return _result("R05", "not_run", "Event date or issue date missing", e.date, e.event_id)
     ok = day >= issued
     return _result("R05", "pass" if ok else "fail",
                    f"Event {day.isoformat()}, issued {issued.isoformat()}", e.date, e.event_id)

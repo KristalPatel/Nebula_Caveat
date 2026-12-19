@@ -1,6 +1,5 @@
 import pytest
 
-pytest.importorskip("contracts.schemas", reason="waiting for Person A's contract")
 
 from trust.rules import run_rules  # noqa: E402
 
@@ -63,3 +62,65 @@ def test_not_run(rule_id, data):
 
 def test_r01_failure_stops_the_rest():
     assert [r.rule_id for r in run_rules({})] == ["R01"]
+def test_r05_checks_each_event_when_document_contains_claims():
+    claim = {
+        "claim_id": "d:C1",
+        "kind": "CORRECTS",
+        "target_ref": "SVNIT/Acad/Exam/1/2024-25",
+        "target_date": "2025-02-10",
+        "field": "venue",
+        "old_value": "CA-30",
+        "new_value": "CA-31",
+        "event_id": "course:CS201",
+        "evidence": {
+            "page": 1,
+            "bbox": [0.1, 0.1, 0.9, 0.2],
+            "snippet": "Venue changed from CA-30 to CA-31"
+        }
+    }
+
+    notice = doc(claims=[claim])
+
+    second_event = {
+        **notice["events"][0],
+        "event_id": "e2",
+        "date": f("2025-02-01"),
+        "weekday_printed": f("Saturday")
+    }
+
+    notice["events"].append(second_event)
+
+    r05_results = {
+        r.event_id: r.status
+        for r in run_rules(notice)
+        if r.rule_id == "R05"
+    }
+
+    assert r05_results == {
+        "e1": "pass",
+        "e2": "fail"
+    }
+    claim = {
+        "claim_id": "d:C1",
+        "kind": "CORRECTS",
+        "target_ref": "SVNIT/Acad/Exam/1/2024-25",
+        "target_date": "2025-02-10",
+        "field": "venue",
+        "old_value": "CA-30",
+        "new_value": "CA-31",
+        "event_id": "course:CS201",
+        "evidence": {
+            "page": 1,
+            "bbox": [0.1, 0.1, 0.9, 0.2],
+            "snippet": "Venue changed from CA-30 to CA-31"
+        }
+    }
+
+    valid_notice = doc(claims=[claim])
+    invalid_notice = doc(
+        {"date": f("2025-02-01")},
+        claims=[claim]
+    )
+
+    assert status(valid_notice, "R05") == "pass"
+    assert status(invalid_notice, "R05") == "fail"
