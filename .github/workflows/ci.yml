@@ -1,16 +1,47 @@
+
 name: ci
+
 on:
   pull_request:
   push:
     branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r requirements/trust.txt
-      - run: if [ -f requirements/perception.txt ]; then pip install -r requirements/perception.txt; fi
-      - run: pytest
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            tesseract-ocr \
+            tesseract-ocr-hin \
+            tesseract-ocr-guj \
+            fonts-noto-core
+
+      - name: Verify OCR languages
+        run: |
+          tesseract --version
+          tesseract --list-langs
+          tesseract --list-langs | grep -qx eng
+          tesseract --list-langs | grep -qx hin
+          tesseract --list-langs | grep -qx guj
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/trust.txt
+          python -m pip install -r requirements/perception.txt
+
+      - name: Run tests
+        run: python -m pytest -v -rs

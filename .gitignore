@@ -1,7 +1,19 @@
-.venv/
+
+# Python
 __pycache__/
+*.py[cod]
 .pytest_cache/
-*.pyc
+.venv/
+
+# Application caches
+.cache/
+
+# Database files
 *.db
+
+# Secrets and environment variables
 .env
+.env.*
+
+# Raw data
 data/raw/

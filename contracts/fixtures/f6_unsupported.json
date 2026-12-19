@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "doc_id": "0606060606060606060606060606060606060606060606060606060606060606",
+  "source_name": "f6_receipt.png",
+  "supported": false,
+  "unsupported_reason": "This does not look like an academic notice (for example a receipt, poster or other document).",
+  "language": null,
+  "script": null,
+  "ref_no": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "document not read",
+    "evidence": null
+  },
+  "issue_date": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "document not read",
+    "evidence": null
+  },
+  "issuer": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "document not read",
+    "evidence": null
+  },
+  "title": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "document not read",
+    "evidence": null
+  },
+  "academic_year": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "document not read",
+    "evidence": null
+  },
+  "events": [],
+  "claims": [],
+  "quality": {},
+  "engine": "none",
+  "seconds": 0.2,
+  "warnings": []
+}
