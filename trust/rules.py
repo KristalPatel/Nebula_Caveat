@@ -1,12 +1,15 @@
-"""Validation rules R01-R09. They never read OCR confidence."""
+"""Validation rules R01-R14. They never read OCR confidence."""
 import re
 from datetime import date, time
+from typing import Optional, Sequence
 
 from pydantic import ValidationError
 
-from contracts.schemas import Event, ExtractionResult, RuleResult
+from contracts.schemas import ChangeClaim, Event, ExtractionResult, RuleResult
+from trust.matcher import audience_relation
 
-CRITICAL = {"R01", "R02", "R03", "R04", "R06"}
+CRITICAL = {"R01", "R02", "R03", "R04", "R06", "R10", "R12", "R14"}
+CHANGE_KINDS_NEEDING_VALUE = {"CORRECTS", "SUPERSEDES", "EXTENDS"}
 COURSE_CODE = re.compile(r"^[A-Z]{2,4}\d{3}[A-Z]?$")
 REF_NO = re.compile(r"^[\w().&\- ]+(/[\w().&\- ]+)+$")
 NO_VENUE = {"DEADLINE"}
@@ -119,15 +122,194 @@ def r09_venue(e: Event):
                    f"Venue: {venue or 'absent'}", e.venue, e.event_id)
 
 
-def run_rules(data: ExtractionResult | dict) -> list[RuleResult]:
-    """R01 first. If the input does not match the schema, nothing else runs."""
+def _minutes(text):
+    t = _time(text)
+    return None if t is None else t.hour * 60 + t.minute
+
+
+def _slot(e: Event):
+    """(date, start, end) in comparable form, or None when any part is unreadable."""
+    day, s, f = _date(_value(e.date)), _minutes(_value(e.start)), _minutes(_value(e.end))
+    return None if day is None or s is None or f is None or f <= s else (day, s, f)
+
+
+def _overlap(a, b) -> Optional[bool]:
+    if a is None or b is None:
+        return None
+    return a[0] == b[0] and a[1] < b[2] and b[1] < a[2]
+
+
+def _pair_scan(e: Event, others: Sequence[Event], clash_test):
+    """-> (clashing events, number of pairs that could actually be compared)"""
+    clashes, compared = [], 0
+    for o in others:
+        if o.event_id == e.event_id:
+            continue
+        verdict = clash_test(e, o)
+        if verdict is None:
+            continue
+        compared += 1
+        if verdict:
+            clashes.append(o)
+    return clashes, compared
+
+
+def _same_exam(e: Event, o: Event) -> bool:
+    a, b = _value(e.course_code), _value(o.course_code)
+    return bool(a and b and a.replace(" ", "").upper() == b.replace(" ", "").upper())
+
+
+def _audience_clash(e: Event, o: Event):
+    if _same_exam(e, o):
+        return None
+    relation = audience_relation(e.audience, o.audience)
+    if relation == "disjoint":
+        return False                  # different students: verifiably no audience clash
+    if relation == "unknown":
+        return None
+    return _overlap(_slot(e), _slot(o))
+
+
+def _venue_clash(e: Event, o: Event):
+    v1 = (_value(e.venue) or "").upper().replace(" ", "")
+    v2 = (_value(o.venue) or "").upper().replace(" ", "")
+
+    if not v1 or not v2 or _same_exam(e, o):
+        return None
+
+    if v1 != v2:
+        return False
+
+    return _overlap(_slot(e), _slot(o))
+
+def r10_audience_clash(e: Event, events: Sequence[Event]):
+    clashes, compared = _pair_scan(e, events, _audience_clash)
+    if clashes:
+        names = ", ".join(sorted(_value(c.course_code) or c.event_id for c in clashes))
+        return _result("R10", "fail", f"Overlaps in time for the same audience with {names}", e.date, e.event_id)
+    if compared:
+        return _result("R10", "pass", "No other exam overlaps for this audience", e.date, e.event_id)
+    return _result("R10", "not_run", "No comparable exam (audience or time unknown, or only one event)",
+                   e.date, e.event_id)
+
+
+def r11_venue_clash(e: Event, events: Sequence[Event]):
+    clashes, compared = _pair_scan(e, events, _venue_clash)
+    if clashes:
+        names = ", ".join(sorted(_value(c.course_code) or c.event_id for c in clashes))
+        return _result("R11", "fail", f"Same room and time as {names} (no shared sitting can be stated)",
+                       e.venue, e.event_id)
+    if compared:
+        return _result("R11", "pass", "No other course uses this room at this time", e.venue, e.event_id)
+    return _result("R11", "not_run", "No comparable event (venue or time unknown, or only one event)",
+                   e.venue, e.event_id)
+
+
+def r12_claim_target(c: ChangeClaim):
+    label = f"Claim {c.claim_id} ({c.kind})"
+    if c.kind == "REFERENCES":
+        return _claim_result("R12", "not_run", f"{label} asserts no change", c)
+    problems = []
+    if not (c.target_ref or c.target_date):
+        problems.append("no target notice")
+    if c.kind in CHANGE_KINDS_NEEDING_VALUE and not c.new_value:
+        problems.append("no new value")
+    if problems:
+        return _claim_result("R12", "fail", f"{label} has " + " and ".join(problems), c)
+    return _claim_result("R12", "pass", f"{label} names its target" + ("" if c.kind == "CANCELS" else " and new value"), c)
+
+
+def r13_value_changes(c: ChangeClaim):
+    label = f"Claim {c.claim_id}"
+    if not c.old_value or not c.new_value:
+        return _claim_result("R13", "not_run", f"{label}: old or new value not stated", c)
+    same = c.old_value.strip().upper() == c.new_value.strip().upper()
+    return _claim_result("R13", "fail" if same else "pass",
+                         f"{label}: new value {'equals' if same else 'differs from'} old value ({c.old_value})", c)
+
+
+def _claim_result(rule_id, status, message, c: ChangeClaim):
+    return RuleResult(rule_id=rule_id, status=status, message=message, event_id=None,
+                      severity="critical" if rule_id in CRITICAL else "warning", evidence=c.evidence)
+
+def canonical_content(result: ExtractionResult) -> tuple:
+    """What a notice says, independent of order, scan quality and file bytes."""
+    events = [
+        (
+            e.activity,
+            _value(e.course_code),
+            e.audience.programme,
+            e.audience.year,
+            e.audience.semester,
+            tuple(sorted(e.audience.branches)),
+            _value(e.date),
+            _value(e.start),
+            _value(e.end),
+            _value(e.venue),
+        )
+        for e in result.events
+    ]
+
+    claims = [
+        (
+            c.kind,
+            c.target_ref,
+            str(c.target_date),
+            c.field,
+            c.old_value,
+            c.new_value,
+            c.event_id if (c.event_id or "").startswith("course:") else None,
+        )
+        for c in result.claims
+    ]
+
+    return (
+        tuple(sorted(events, key=repr)),
+        tuple(sorted(claims, key=repr)),
+    )
+
+def r14_same_reference(result: ExtractionResult, others: Sequence[ExtractionResult]):
+    ref = (_value(result.ref_no) or "").replace(" ", "").upper()
+    if not ref:
+        return _result("R14", "not_run", "No reference number to compare", result.ref_no)
+    same_ref = [o for o in others if o.doc_id != result.doc_id and o.supported
+                and (_value(o.ref_no) or "").replace(" ", "").upper() == ref]
+    if not same_ref:
+        return _result("R14", "not_run", "No other held notice has this reference number", result.ref_no)
+    mine = canonical_content(result)
+    different = sorted(o.doc_id[:8] for o in same_ref if canonical_content(o) != mine)
+    if different:
+        return _result("R14", "fail", f"Reference {_value(result.ref_no)} is already held with different content "
+                       f"(document {', '.join(different)})", result.ref_no)
+    return _result("R14", "pass", "Same reference number, same content", result.ref_no)
+
+
+def _coerce(data):
+    if isinstance(data, ExtractionResult):
+        return data
+    return ExtractionResult.model_validate(data)
+
+
+def run_rules(data: ExtractionResult | dict, others: Optional[Sequence[ExtractionResult | dict]] = None) -> list[RuleResult]:
+    """R01 first. If the input does not match the schema, nothing else runs.
+    `others` are other held notices (needed only by R14); R10 and R11 compare events inside this notice."""
     try:
-        raw = data.model_dump() if isinstance(data, ExtractionResult) else data
-        result = ExtractionResult.model_validate(raw)
+        result = _coerce(data)
     except ValidationError as err:
         return [_result("R01", "fail", f"Schema errors: {err.error_count()}")]
+    held = []
+    for o in others or []:
+        try:
+            held.append(_coerce(o))
+        except ValidationError:
+            continue
     out = [_result("R01", "pass", "Matches the schema"), r08_reference(result)]
     for e in result.events:
         out += [r02_date_exists(e), r03_weekday(e), r04_year(e, result),
-                r05_not_before_issue(e, result), r06_times(e), r07_course_code(e), r09_venue(e)]
+                r05_not_before_issue(e, result), r06_times(e), r07_course_code(e), r09_venue(e),
+                r10_audience_clash(e, result.events), r11_venue_clash(e, result.events)]
+    for c in result.claims:
+        out += [r12_claim_target(c), r13_value_changes(c)]
+    out.append(r14_same_reference(result, held) if result.supported
+               else _result("R14", "not_run", "Unsupported document", result.ref_no))
     return out
