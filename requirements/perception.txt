@@ -1,0 +1,12 @@
+# Perception (A). All permissive licences. Install: pip install -r requirements/perception.txt
+# Also needs the Tesseract program with eng, hin, guj data (see docs/setup_A.md).
+pdfplumber>=0.11
+pypdfium2>=4.30
+pytesseract>=0.3.10
+opencv-python-headless>=4.8
+pydantic>=2.5
+rapidfuzz>=3.0
+reportlab>=4.0
+pillow>=10.0
+numpy>=1.26
+pytest>=8.0

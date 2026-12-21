@@ -1,0 +1,366 @@
+{
+  "schema_version": "1.0",
+  "doc_id": "0101010101010101010101010101010101010101010101010101010101010101",
+  "source_name": "f1_timetable.pdf",
+  "supported": true,
+  "unsupported_reason": null,
+  "language": "en",
+  "script": "Latin",
+  "ref_no": {
+    "raw": "SVNIT/Acad/EndSem/214/2026-27",
+    "value": "SVNIT/Acad/EndSem/214/2026-27",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "SVNIT/Acad/EndSem/214/2026-27"
+    }
+  },
+  "issue_date": {
+    "raw": "26.10.2026",
+    "value": "2026-10-26",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "26.10.2026"
+    }
+  },
+  "issuer": {
+    "raw": "Dean (Academic)",
+    "value": "Dean (Academic)",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "Dean (Academic)"
+    }
+  },
+  "title": {
+    "raw": "End Semester Examination Time Table, Odd Semester 2026-27",
+    "value": "End Semester Examination Time Table, Odd Semester 2026-27",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "End Semester Examination Time Table, Odd Semester 2026-27"
+    }
+  },
+  "academic_year": {
+    "raw": "2026-27",
+    "value": "2026-2027",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "2026-27"
+    }
+  },
+  "events": [
+    {
+      "event_id": "01010101:E1",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "CS201",
+        "value": "CS201",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "CS201"
+        }
+      },
+      "course_name": {
+        "raw": "Data Structures",
+        "value": "Data Structures",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "Data Structures"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3,
+        "branches": [
+          "ALL"
+        ]
+      },
+      "date": {
+        "raw": "25.11.2026",
+        "value": "2026-11-25",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "25.11.2026"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Wednesday",
+        "value": "WED",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "Wednesday"
+        }
+      },
+      "start": {
+        "raw": "10:00 AM",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "10:00 AM"
+        }
+      },
+      "end": {
+        "raw": "01:00 PM",
+        "value": "13:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "01:00 PM"
+        }
+      },
+      "venue": {
+        "raw": "LH-101",
+        "value": "LH-101",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "LH-101"
+        }
+      }
+    },
+    {
+      "event_id": "01010101:E2",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "MA201",
+        "value": "MA201",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "MA201"
+        }
+      },
+      "course_name": {
+        "raw": "Engineering Mathematics III",
+        "value": "Engineering Mathematics III",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "Engineering Mathematics III"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3,
+        "branches": [
+          "ALL"
+        ]
+      },
+      "date": {
+        "raw": "23.11.2026",
+        "value": "2026-11-23",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "23.11.2026"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Monday",
+        "value": "MON",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "Monday"
+        }
+      },
+      "start": {
+        "raw": "10:00 AM",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "10:00 AM"
+        }
+      },
+      "end": {
+        "raw": "01:00 PM",
+        "value": "13:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "01:00 PM"
+        }
+      },
+      "venue": {
+        "raw": "LH-101",
+        "value": "LH-101",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "native text 0.98; format ok; clean cell",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1,
+            0.4,
+            0.9,
+            0.45
+          ],
+          "snippet": "LH-101"
+        }
+      }
+    }
+  ],
+  "claims": [],
+  "quality": {
+    "text_layer": 1.0,
+    "pages": 1.0
+  },
+  "engine": "native",
+  "seconds": 0.1,
+  "warnings": []
+}
