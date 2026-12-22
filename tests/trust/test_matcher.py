@@ -154,7 +154,85 @@ def test_claim_without_reference_is_never_anchored():
 def test_claim_without_course_is_ambiguous():
     assert match_claim(claim(course=None), HELD.events[0], HELD).verdict == AMBIGUOUS
 
+def test_reference_only_claim_matches_non_course_deadline():
+    ref = "SVNIT/Acad/Fee/102/2026-27"
+    held = doc(
+        "d1",
+        ref=ref,
+        issue="2026-10-28",
+        events=[
+            event(
+                "d1:E1",
+                code=None,
+                name=None,
+                day="2026-11-05",
+                activity="DEADLINE",
+            )
+        ],
+    )
+    c = claim(
+        "d2:C1",
+        kind="EXTENDS",
+        target_ref=ref,
+        target_date="2026-10-28",
+        field="date",
+        old="2026-11-05",
+        new="2026-11-12",
+        course=None,
+    )
 
+    assert match_claim(c, held.events[0], held).verdict == MATCH
+
+def test_reference_only_claim_with_multiple_deadlines_is_ambiguous():
+    ref = "SVNIT/Acad/Fee/102/2026-27"
+    held = doc(
+        "d1",
+        ref=ref,
+        issue="2026-10-28",
+        events=[
+            event("d1:E1", code=None, name=None,
+                  day="2026-11-05", activity="DEADLINE"),
+            event("d1:E2", code=None, name=None,
+                  day="2026-11-10", activity="DEADLINE"),
+        ],
+    )
+    c = claim(
+        "d2:C1",
+        kind="EXTENDS",
+        target_ref=ref,
+        target_date="2026-10-28",
+        field="date",
+        old="2026-11-05",
+        new="2026-11-12",
+        course=None,
+    )
+
+    assert match_claim(c, held.events[0], held).verdict == AMBIGUOUS
+def test_reference_only_claim_is_ambiguous_with_mixed_deadlines():
+    ref = "SVNIT/Acad/Fee/102/2026-27"
+    held = doc(
+        "d1",
+        ref=ref,
+        issue="2026-10-28",
+        events=[
+            event("d1:E1", code=None, name=None,
+                  day="2026-11-05", activity="DEADLINE"),
+            event("d1:E2", code="CS201",
+                  day="2026-11-10", activity="DEADLINE"),
+        ],
+    )
+    c = claim(
+        "d2:C1",
+        kind="EXTENDS",
+        target_ref=ref,
+        target_date="2026-10-28",
+        field="date",
+        old="2026-11-05",
+        new="2026-11-12",
+        course=None,
+    )
+
+    assert match_claim(c, held.events[0], held).verdict == AMBIGUOUS
 def test_held_notice_without_reference_is_ambiguous():
     d = doc("d1", ref=None)
     assert match_claim(claim(), d.events[0], d).verdict == AMBIGUOUS

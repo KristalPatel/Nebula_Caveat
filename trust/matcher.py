@@ -161,12 +161,18 @@ def claim_course(claim: ChangeClaim) -> Optional[str]:
 
 
 def match_claim(claim: ChangeClaim, event: Event, event_doc: ExtractionResult) -> MatchResult:
-    """Does this change claim point at this held event?  `event_doc` is the document that holds the event.
-    A held reference number is required for MATCH; a claim without one can never be anchored."""
+    """Does this change claim point at this held event?
+
+    Course-specific claims require a matching course code.
+    Reference-only claims may match one unique, non-course-specific
+    deadline event in the cited notice.
+    """
     if claim.event_id and not claim.event_id.startswith("course:") and claim.event_id == event.event_id:
         return MatchResult(MATCH, ("claim names this event id",))
+
     tr, dr = norm_ref(claim.target_ref), norm_ref(field_value(event_doc.ref_no))
     code, ecode = claim_course(claim), norm_code(field_value(event.course_code))
+
     if tr and dr and tr != dr:
         return MatchResult(DIFFERENT, ("claim cites another reference number",))
     if code and ecode and code != ecode:
@@ -175,9 +181,29 @@ def match_claim(claim: ChangeClaim, event: Event, event_doc: ExtractionResult) -
         return MatchResult(AMBIGUOUS, ("claim cites no reference number, so its target is not established",))
     if not dr:
         return MatchResult(AMBIGUOUS, ("the held notice has no readable reference number",))
-    if not code or not ecode:
-        return MatchResult(AMBIGUOUS, ("course code missing, so the event cannot be identified",))
+
     issued = field_value(event_doc.issue_date)
     if claim.target_date is not None and issued and claim.target_date.isoformat() != issued:
         return MatchResult(AMBIGUOUS, ("stated notice date differs from the held notice's issue date",))
+
+    if not code or not ecode:
+        if (
+            not code
+            and not ecode
+            and claim.field == "date"
+            and event.activity == "DEADLINE"
+        ):
+            deadlines = [
+                candidate for candidate in event_doc.events
+                if candidate.activity == "DEADLINE"
+            ]
+            if (
+                len(deadlines) == 1
+                and deadlines[0].event_id == event.event_id
+                and not norm_code(field_value(deadlines[0].course_code))
+            ):
+                return MatchResult(MATCH, ("reference and unique non-course deadline event match",))
+
+        return MatchResult(AMBIGUOUS, ("course code missing, so the event cannot be identified",))
+
     return MatchResult(MATCH, ("reference number and course code both match",))

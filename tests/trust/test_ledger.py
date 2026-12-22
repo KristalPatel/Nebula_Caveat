@@ -172,6 +172,48 @@ def test_corrigendum_without_reference_is_ambiguous_not_attached():
     assert "d3:C1" in L.ambiguous_claims and "d3:C1" not in L.claim_subject
     assert venue(L, "d1:E1").state == CONFIRMED
 
+def test_reference_only_extension_attaches_to_unique_deadline_event():
+    ref = "SVNIT/Acad/Fee/102/2026-27"
+
+    held = doc(
+        "fee1",
+        ref=ref,
+        issue="2026-10-28",
+        events=[
+            event(
+                "fee1:E1",
+                code=None,
+                name=None,
+                day="2026-11-05",
+                activity="DEADLINE",
+            )
+        ],
+    )
+
+    extension = doc(
+        "fee2",
+        ref="SVNIT/Acad/Fee/103/2026-27",
+        issue="2026-11-04",
+        events=[],
+        claims=[
+            claim(
+                "fee2:C1",
+                kind="EXTENDS",
+                target_ref=ref,
+                target_date="2026-10-28",
+                field="date",
+                old="2026-11-05",
+                new="2026-11-12",
+                course=None,
+            )
+        ],
+    )
+
+    L = led([held, extension])
+
+    assert L.claim_subject["fee2:C1"] == L.event_subject["fee1:E1"]
+    assert "fee2:C1" not in L.ambiguous_claims
+    assert "fee2:C1" not in L.orphan_claims
 
 def test_claim_matching_two_subjects_is_ambiguous():
     twin = doc("d1", events=[event("d1:E1", code="CS201", audience=aud(branches=("CSE",))),
