@@ -1,104 +1,111 @@
-"""Normalisers: dates (day-first), times (24h), digits (Devanagari/Gujarati), codes, aliases.
-Each parser returns None when it cannot read the text, never a guess."""
+"""Normalisation: digits, dates, times, weekdays, course codes, audience.
+
+Rules: never invent. Keep `raw` beside `value` in the caller. A date printed
+without a year returns year=None (we do NOT copy the year from the issue date).
+A date that is not a real calendar date (31 Feb) is still returned as an ISO-looking
+string with valid=False, so the checking side (rule R02) can fail it.
+"""
 from __future__ import annotations
+
 import re
 from dataclasses import dataclass
+from datetime import date
 from typing import Optional
-from rapidfuzz import process, fuzz
-from .aliases import (MONTHS, WEEKDAYS, nfc, PROGRAMMES, BRANCH_LOOKUP, ALL_BRANCH_WORDS)
 
-_DIGITS = {**{chr(0x966 + i): str(i) for i in range(10)}, **{chr(0xAE6 + i): str(i) for i in range(10)}}
+# ---- digits (Devanagari U+0966.., Gujarati U+0AE6..) -------------------------
+_DIGITS = {}
+for _i in range(10):
+    _DIGITS[chr(0x0966 + _i)] = str(_i)
+    _DIGITS[chr(0x0AE6 + _i)] = str(_i)
 _DIGIT_TABLE = str.maketrans(_DIGITS)
 
 
 def to_ascii_digits(s: str) -> str:
-    """Devanagari (०-९) and Gujarati (૦-૯) digits -> 0-9."""
     return s.translate(_DIGIT_TABLE)
 
 
-def clean_space(s: str) -> str:
-    return re.sub(r"\s+", " ", nfc(s)).strip()
+# ---- months and weekdays (English, Hindi, Gujarati) ---------------------------
+_MONTH_NAMES = {
+    1: ["january", "jan", "जनवरी", "જાન્યુઆરી"],
+    2: ["february", "feb", "फरवरी", "ફેબ્રુઆરી"],
+    3: ["march", "mar", "मार्च", "માર્ચ"],
+    4: ["april", "apr", "अप्रैल", "એપ્રિલ"],
+    5: ["may", "मई", "મે"],
+    6: ["june", "jun", "जून", "જૂન"],
+    7: ["july", "jul", "जुलाई", "જુલાઈ"],
+    8: ["august", "aug", "अगस्त", "ઓગસ્ટ"],
+    9: ["september", "sept", "sep", "सितंबर", "सितम्बर", "સપ્ટેમ્બર"],
+    10: ["october", "oct", "अक्टूबर", "ઓક્ટોબર"],
+    11: ["november", "nov", "नवंबर", "नवम्बर", "નવેમ્બર"],
+    12: ["december", "dec", "दिसंबर", "दिसम्बर", "ડિસેમ્બર"],
+}
+MONTHS = {name: m for m, names in _MONTH_NAMES.items() for name in names}
+
+WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+_WEEKDAY_ALIASES = {
+    0: ["monday", "mon", "सोमवार", "સોમવાર"],
+    1: ["tuesday", "tue", "tues", "मंगलवार", "મંગળવાર"],
+    2: ["wednesday", "wed", "बुधवार", "બુધવાર"],
+    3: ["thursday", "thu", "thur", "thurs", "गुरुवार", "ગુરુવાર"],
+    4: ["friday", "fri", "शुक्रवार", "શુક્રવાર"],
+    5: ["saturday", "sat", "शनिवार", "શનિવાર"],
+    6: ["sunday", "sun", "रविवार", "રવિવાર"],
+}
+WEEKDAYS = {a: i for i, names in _WEEKDAY_ALIASES.items() for a in names}
+
+_MONTH_RE = "|".join(sorted((re.escape(m) for m in MONTHS), key=len, reverse=True))
+_NUMERIC_DATE = re.compile(r"(?<!\d)(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4}|\d{2})(?!\d)")
+_TEXT_DATE = re.compile(
+    rf"(?<!\d)(\d{{1,2}})\s*(?:st|nd|rd|th)?[\s,.\-]*({_MONTH_RE})(?![A-Za-z])\.?(?:[\s,.\-]*(\d{{4}}|\d{{2}})(?!\d))?",
+    re.IGNORECASE,
+)
 
 
-# ---- OCR digit confusions inside numeric tokens ----------------------------------------
-_CONF = str.maketrans({"O": "0", "o": "0", "l": "1", "I": "1", "|": "1", "S": "5", "B": "8"})
-
-
-def fix_digit_confusions(tok: str) -> str:
-    return tok.translate(_CONF)
-
-
-# ---- dates -------------------------------------------------------------------------------
 @dataclass
 class ParsedDate:
     day: int
     month: int
     year: Optional[int]
-    corrected: bool = False      # an OCR confusion was repaired
-    span: tuple = (0, 0)
+    raw: str
+    span: tuple[int, int]
+
+    @property
+    def valid(self) -> bool:
+        if self.year is None:
+            return False
+        try:
+            date(self.year, self.month, self.day)
+            return True
+        except ValueError:
+            return False
 
     @property
     def iso(self) -> Optional[str]:
+        """ISO string, or None when the year is missing. Not calendar-validated."""
         if self.year is None:
             return None
-        # ISO-shaped even if not a real calendar date: rule R02 (checker) must see it.
         return f"{self.year:04d}-{self.month:02d}-{self.day:02d}"
 
 
-_NUM_DATE = re.compile(r"(?<![\d/.\-])([0-9OolI]{1,2})\s*[-/.]\s*([0-9OolI]{1,2})\s*[-/.]\s*([0-9OolI]{2,4})(?![\d])")
-_MONTH_NAMES = sorted(MONTHS, key=len, reverse=True)
-_MONTH_RE = "|".join(re.escape(m) for m in _MONTH_NAMES)
-_TXT_DATE = re.compile(
-    rf"(?<!\d)(\d{{1,2}})\s*(?:st|nd|rd|th)?\s*[-,.\s]*\s*({_MONTH_RE})\.?\s*[-,.\s]*\s*(\d{{4}}|\d{{2}})?(?!\d)", re.I)
-_TXT_DATE_MDY = re.compile(
-    rf"({_MONTH_RE})\.?\s+(\d{{1,2}})\s*(?:st|nd|rd|th)?\s*,?\s*(\d{{4}})", re.I)
-
-
-def _year(y: str) -> int:
-    n = int(y)
-    return 2000 + n if len(y) == 2 else n
-
-
-def _fuzzy_month(tok: str) -> Optional[int]:
-    tok = nfc(tok.lower())
-    if tok in MONTHS:
-        return MONTHS[tok]
-    if len(tok) >= 4:
-        m = process.extractOne(tok, list(MONTHS), scorer=fuzz.ratio, score_cutoff=85)
-        if m:
-            return MONTHS[m[0]]
-    return None
-
-
 def find_dates(text: str) -> list[ParsedDate]:
-    """All dates in a text, left to right. Day-first. Years kept exactly as printed."""
-    t = to_ascii_digits(nfc(text))
+    """All dates in text, day-first. Digits in any script are accepted."""
+    t = to_ascii_digits(text)
     found: list[ParsedDate] = []
-    taken: list[tuple[int, int]] = []
-    for m in _NUM_DATE.finditer(t):
-        raw = [m.group(1), m.group(2), m.group(3)]
-        fixed = [fix_digit_confusions(x) for x in raw]
-        if not all(x.isdigit() for x in fixed):
+    for m in _NUMERIC_DATE.finditer(t):
+        d, mo, y = int(m.group(1)), int(m.group(2)), m.group(3)
+        year = int(y) if len(y) == 4 else 2000 + int(y)
+        found.append(ParsedDate(d, mo, year, m.group(0), m.span()))
+    taken = [f.span for f in found]
+    for m in _TEXT_DATE.finditer(t.lower() if t.isascii() else t):
+        if any(s <= m.start() < e for s, e in taken):
             continue
-        d, mo, y = fixed
-        found.append(ParsedDate(int(d), int(mo), _year(y), corrected=(fixed != raw), span=m.span()))
-        taken.append(m.span())
-    for m in _TXT_DATE.finditer(t):
-        if any(a <= m.start() < b for a, b in taken):
+        mon = MONTHS.get(m.group(2).lower())
+        if mon is None:
             continue
-        mo = _fuzzy_month(m.group(2))
-        if mo is None:
-            continue
-        y = m.group(3)
-        found.append(ParsedDate(int(m.group(1)), mo, _year(y) if y else None, span=m.span()))
-        taken.append(m.span())
-    for m in _TXT_DATE_MDY.finditer(t):
-        if any(a <= m.start() < b for a, b in taken):
-            continue
-        mo = _fuzzy_month(m.group(1))
-        if mo:
-            found.append(ParsedDate(int(m.group(2)), mo, _year(m.group(3)), span=m.span()))
-    return sorted(found, key=lambda p: p.span[0])
+        year = (int(m.group(3)) if len(m.group(3)) == 4 else 2000 + int(m.group(3))) if m.group(3) else None
+        found.append(ParsedDate(int(m.group(1)), mon, year, m.group(0), m.span()))
+    found.sort(key=lambda p: p.span[0])
+    return found
 
 
 def parse_date(text: str) -> Optional[ParsedDate]:
@@ -106,148 +113,129 @@ def parse_date(text: str) -> Optional[ParsedDate]:
     return ds[0] if ds else None
 
 
-# ---- times -------------------------------------------------------------------------------
-_TIME = re.compile(
-    r"(?<![\d:.])([0-9OolI]{1,2})(?:\s*[:.]\s*([0-9OolI]{2}))?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?\.?)?(?![\d])", re.I)
+def find_weekday(text: str) -> Optional[str]:
+    """Canonical English weekday name for a weekday word (en/hi/gu), else None."""
+    low = text.lower()
+    for token in re.split(r"[\s,;:()/|.\-]+", low):
+        if token in WEEKDAYS:
+            return WEEKDAY_NAMES[WEEKDAYS[token]]
+    return None
 
 
-def _meridiem(s: Optional[str]) -> Optional[str]:
+# ---- times ---------------------------------------------------------------------
+_TIME = r"(\d{1,2})\s*[:.]\s*(\d{2})\s*(a\.?m\.?|p\.?m\.?|am|pm)?"
+_TIME_RANGE = re.compile(
+    rf"{_TIME}\s*(?:-|–|—|to|से|થી|till)\s*{_TIME}", re.IGNORECASE
+)
+
+
+def _mer(s: Optional[str]) -> Optional[str]:
     if not s:
         return None
-    s = s.lower().replace(".", "").replace(" ", "")
-    return "am" if s.startswith("a") else "pm" if s.startswith("p") else None
+    return "am" if s.lower().startswith("a") else "pm"
 
 
-def _to_24(h: int, mi: int, mer: Optional[str]) -> Optional[str]:
+def _to24(h: int, mi: int, mer: Optional[str]) -> int:
     if mer == "pm" and h < 12:
         h += 12
     if mer == "am" and h == 12:
         h = 0
-    if not (0 <= h <= 24 and 0 <= mi <= 59):
+    return h * 60 + mi
+
+
+def parse_time_range(text: str) -> Optional[tuple[str, str, bool]]:
+    """Return (start 'HH:MM', end 'HH:MM', ok). ok=False if a value is not a real time."""
+    t = to_ascii_digits(text)
+    m = _TIME_RANGE.search(t)
+    if not m:
         return None
-    return f"{h:02d}:{mi:02d}"
+    h1, m1, mer1, h2, m2, mer2 = int(m.group(1)), int(m.group(2)), _mer(m.group(3)), int(m.group(4)), int(m.group(5)), _mer(m.group(6))
+    ok = h1 < 24 and h2 < 24 and m1 < 60 and m2 < 60
+    if mer1 is None and mer2 is not None and h1 <= 12:
+        # start inherits the end marker unless that makes it later than the end
+        cand = _to24(h1, m1, mer2)
+        end = _to24(h2, m2, mer2)
+        mer1 = mer2 if cand <= end else ("am" if mer2 == "pm" else "pm")
+    s, e = _to24(h1, m1, mer1), _to24(h2, m2, mer2)
+    return f"{s // 60:02d}:{s % 60:02d}", f"{e // 60:02d}:{e % 60:02d}", ok
 
 
-@dataclass
-class ParsedTime:
-    hhmm: str
-    corrected: bool = False
+# ---- course codes, programme, audience ------------------------------------------
+COURSE_CODE_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z]{2,4})[\s\-]?(\d{3}[A-Z]?)(?![A-Za-z0-9])")
 
 
-def find_times(text: str) -> list[ParsedTime]:
-    """Times in a text. A bare number without ':' or '.' only counts if it has am/pm/hrs."""
-    t = to_ascii_digits(nfc(text))
-    raw = []
-    for m in _TIME.finditer(t):
-        hh, mm, mer = m.group(1), m.group(2), m.group(3)
-        if mm is None and not mer:
-            continue
-        fh, fm = fix_digit_confusions(hh), fix_digit_confusions(mm or "00")
-        if not (fh.isdigit() and fm.isdigit()):
-            continue
-        # a ':'-less 'hrs' or 'am' needs a real time-like hour
-        raw.append((int(fh), int(fm), _meridiem(mer), (fh, fm) != (hh, mm or "00"), m.start()))
-    out: list[ParsedTime] = []
-    # meridiem inheritance for ranges like "10:00 - 1:00 PM"
-    for i, (h, mi, mer, corr, _) in enumerate(raw):
-        if mer is None and i + 1 < len(raw) and raw[i + 1][2] and len(raw) == 2 and i == 0:
-            end_h, end_mer = raw[1][0], raw[1][2]
-            sh, eh = h % 12, end_h % 12
-            same = sh <= eh and h != 12
-            mer = end_mer if same else ("am" if end_mer == "pm" else "pm")
-        hhmm = _to_24(h, mi, mer)
-        if hhmm:
-            out.append(ParsedTime(hhmm, corr))
-    return out
-
-
-def parse_time(text: str) -> Optional[ParsedTime]:
-    ts = find_times(text)
-    return ts[0] if ts else None
-
-
-# ---- weekday, codes, venue, audience ---------------------------------------------------
-def parse_weekday(text: str) -> Optional[str]:
-    t = nfc(text.lower())
-    for tok in re.findall(r"[^\W\d_]+", t):
-        if tok in WEEKDAYS:
-            return WEEKDAYS[tok]
-    t = t.strip()
-    m = process.extractOne(t, list(WEEKDAYS), scorer=fuzz.ratio, score_cutoff=85) if len(t) >= 5 else None
-    return WEEKDAYS[m[0]] if m else None
-
-
-_CODE = re.compile(r"\b([A-Z]{2,4})\s?-?\s?(\d{3}[A-Z]?)\b")
-CODE_PATTERN = r"[A-Z]{2,4}\d{3}[A-Z]?"
-
-
-def parse_course_code(text: str) -> Optional[str]:
-    m = _CODE.search(to_ascii_digits(text.upper()))
+def normalize_course_code(s: str) -> Optional[str]:
+    m = COURSE_CODE_RE.search(s.upper())
     return f"{m.group(1)}{m.group(2)}" if m else None
 
 
-def clean_venue(text: str) -> str:
-    t = clean_space(text)
-    t = re.sub(r"\b([A-Za-z]{1,4})\s*-\s*(\d{1,3}[A-Za-z]?)\b", r"\1-\2", t)
-    return t
+PROGRAMMES = [
+    ("BTECH", r"b\.?\s*tech|बी\.?\s*टेक|બી\.?\s*ટેક"),
+    ("MTECH", r"m\.?\s*tech|एम\.?\s*टेक|એમ\.?\s*ટેક"),
+    ("MSC", r"m\.?\s*sc|एम\.?\s*एससी|એમ\.?\s*એસસી"),
+    ("MBA", r"\bm\.?\s*b\.?\s*a\b|एमबीए|એમબીએ"),
+    ("PHD", r"ph\.?\s*d|पीएच\.?\s*डी|પીએચ\.?\s*ડી"),
+]
+_ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8}
+
+BRANCH_ALIASES = {
+    "CSE": ["cse", "computer science", "computer engineering", "co"],
+    "ECE": ["ece", "electronics and communication", "electronics & communication"],
+    "EE": ["ee", "electrical engineering", "electrical"],
+    "ME": ["me", "mechanical engineering", "mechanical"],
+    "CE": ["ce", "civil engineering", "civil"],
+    "CHE": ["che", "chemical engineering", "chemical"],
+    "AI": ["ai", "artificial intelligence"],
+    "ALL": ["all branches", "all branch", "all"],
+}
 
 
-def parse_programme(text: str) -> Optional[str]:
-    t = nfc(to_ascii_digits(text.lower()))
-    for code, pat in PROGRAMMES:
-        if re.search(pat, t):
-            return code
-    return None
+def _num(token: str) -> Optional[int]:
+    token = to_ascii_digits(token).strip().upper()
+    if token.isdigit():
+        return int(token)
+    return _ROMAN.get(token)
 
 
-_ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8}
-_WORD_NUM = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6,
-             "seventh": 7, "eighth": 8, "1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "5th": 5,
-             "6th": 6, "7th": 7, "8th": 8}
-
-
-def _num(tok: str) -> Optional[int]:
-    tok = tok.lower().strip(".")
-    if tok.isdigit():
-        return int(tok)
-    return _ROMAN.get(tok) or _WORD_NUM.get(tok)
-
-
-def parse_year_semester(text: str) -> tuple[Optional[int], Optional[int]]:
-    t = to_ascii_digits(nfc(text))
-    year = sem = None
-    m = re.search(r"\b([IVX]{1,4}|\d|\d(?:st|nd|rd|th)|first|second|third|fourth)\s*[-]?\s*year\b", t, re.I)
-    if m:
-        year = _num(m.group(1))
-    m = re.search(r"\b(?:semester|sem)\.?\s*[-:]?\s*([IVX]{1,4}|\d|\d(?:st|nd|rd|th))\b", t, re.I) or \
-        re.search(r"\b([IVX]{1,4}|\d(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth)\s*[-]?\s*(?:semester|sem)\b", t, re.I)
-    if m:
-        sem = _num(m.group(1))
-    return year, sem
-
-
-def parse_branches(text: str) -> list[str]:
-    t = clean_space(text.lower())
-    if not t:
-        return []
-    if any(w in t for w in ALL_BRANCH_WORDS):
-        return ["ALL"]
-    out = []
-    for part in re.split(r"[,/;&]|\band\b", t):
-        p = part.strip(" .")
-        if p in BRANCH_LOOKUP and BRANCH_LOOKUP[p] not in out:
-            out.append(BRANCH_LOOKUP[p])
-        else:
-            m = process.extractOne(p, list(BRANCH_LOOKUP), scorer=fuzz.ratio, score_cutoff=90) if len(p) > 3 else None
-            if m and BRANCH_LOOKUP[m[0]] not in out:
-                out.append(BRANCH_LOOKUP[m[0]])
-    return out
-
-
-def parse_academic_year(text: str) -> Optional[str]:
+def parse_audience(text: str) -> dict:
+    """Programme, year, semester and branches from an audience line."""
     t = to_ascii_digits(text)
-    m = re.search(r"\b(20\d{2})\s*[-–/]\s*(20)?(\d{2})\b", t)
-    if not m:
-        return None
-    a, b = int(m.group(1)), int(m.group(3))
-    return f"{a}-{a // 100 * 100 + b}"
+    prog = None
+    for code, pat in PROGRAMMES:
+        if re.search(pat, t, re.IGNORECASE):
+            prog = code
+            break
+    year = sem = None
+    my = re.search(r"(?:year|वर्ष|વર્ષ)\s*[:\-]?\s*(?:([IVX]+)(?![A-Za-z])|(\d{1,2})(?!\d))|(?:([IVX]+)(?![A-Za-z])|(\d{1,2})(?!\d))(?:st|nd|rd|th)?\s*(?:year|वर्ष|વર્ષ)", t, re.IGNORECASE)
+    if my:
+        year = _num(next(g for g in my.groups() if g))
+    ms = re.search(r"(?:semester|sem\.?|सेमेस्टर|સેમેસ્ટર)\s*[:\-]?\s*(?:([IVX]+)(?![A-Za-z])|(\d{1,2})(?!\d))", t, re.IGNORECASE)
+    if ms:
+        sem = _num(ms.group(1) or ms.group(2))
+    if year is None and prog:  # "B.Tech II (CSE)": roman numeral straight after the programme (OCR: Il -> II)
+        mp = re.search(r"(?:b\.?\s*tech|m\.?\s*tech|m\.?\s*sc|ph\.?\s*d)\.?\s*([IVXl1]{1,4})(?![A-Za-z])", t, re.IGNORECASE)
+        if mp:
+            year = _num(mp.group(1).replace("l", "I").replace("1", "I").upper())
+    if sem is None:
+        mo = re.search(r"(\d{1,2})\s*(?:st|nd|rd|th)\s*sem", t, re.IGNORECASE)
+        if mo:
+            sem = int(mo.group(1))
+    branches: list[str] = []
+    for pm in re.findall(r"\(\s*([A-Za-z]{2,5})\s*\)", t):
+        for canon, aliases in BRANCH_ALIASES.items():
+            if canon != "ALL" and pm.lower() in aliases and canon not in branches:
+                branches.append(canon)
+    mb = re.search(r"(?:branch(?:es)?|शाखा|શાખા)\s*[:\-]\s*(.+)", t, re.IGNORECASE)
+    if mb:
+        tail = mb.group(1)
+        if re.search(r"\ball\b", tail, re.IGNORECASE):
+            branches = ["ALL"]
+        else:
+            for canon, aliases in BRANCH_ALIASES.items():
+                if canon == "ALL":
+                    continue
+                for a in aliases:
+                    if re.search(rf"(?<![A-Za-z]){re.escape(a)}(?![A-Za-z])", tail, re.IGNORECASE):
+                        branches.append(canon)
+                        break
+    return {"programme": prog, "year": year, "semester": sem, "branches": branches}

@@ -1,0 +1,2 @@
+Noto Sans, Noto Sans Devanagari, Noto Sans Gujarati - Copyright The Noto Project Authors.
+Licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Used only to draw synthetic test notices.

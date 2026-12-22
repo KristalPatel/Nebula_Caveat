@@ -1,97 +1,107 @@
-"""Tesseract wrapper (engine choice recorded in docs). Words come back with fractional boxes
-and 0-1 confidence. Results are cached on disk by image hash so re-runs are fast."""
+"""OCR engine wrapper (Tesseract, English + Hindi + Gujarati). Free and open source.
+
+Set TESSERACT_CMD to the tesseract executable if it is not on PATH. On Windows the
+UB Mannheim installer puts it in C:\\Program Files\\Tesseract-OCR. Language packs
+eng, hin, guj must be installed (tesseract --list-langs).
+"""
 from __future__ import annotations
-import hashlib
-import json
+
 import os
-import re
+import shutil
 from pathlib import Path
-import cv2
+
 import numpy as np
-from .common import Word
+import pytesseract
 
-DEFAULT_LANGS = "eng+hin+guj"
-CACHE_DIR = Path(os.environ.get("CAVEAT_CACHE", ".cache/caveat_ocr"))
+from perception.layout import Page, Word
+
+WANTED_LANGS = ("eng", "hin", "guj")
+_WIN_DEFAULTS = [r"C:\Program Files\Tesseract-OCR\tesseract.exe", r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"]
 
 
-def available_langs() -> set:
-    import pytesseract
+class OcrUnavailable(RuntimeError):
+    pass
+
+
+def _configure() -> None:
+    cmd = os.environ.get("TESSERACT_CMD")
+    if not cmd and not shutil.which("tesseract"):
+        cmd = next((p for p in _WIN_DEFAULTS if Path(p).exists()), None)
+    if cmd:
+        pytesseract.pytesseract.tesseract_cmd = cmd
+    elif not shutil.which("tesseract"):
+        raise OcrUnavailable("Tesseract is not installed. Install it and the eng, hin and guj language packs.")
+
+
+def available_langs() -> list[str]:
+    _configure()
     try:
-        return set(pytesseract.get_languages(config=""))
-    except Exception:  # noqa: BLE001
-        return set()
+        return pytesseract.get_languages(config="")
+    except Exception as e:  # noqa: BLE001
+        raise OcrUnavailable(f"Could not run Tesseract: {e}") from e
 
 
-def pick_langs(wanted: str = DEFAULT_LANGS) -> str:
-    have = available_langs()
-    use = [l for l in wanted.split("+") if l in have] or ["eng"]
+def pick_langs(requested: tuple[str, ...] = WANTED_LANGS) -> str:
+    have = set(available_langs())
+    use = [l for l in requested if l in have]
+    if not use:
+        raise OcrUnavailable("None of the OCR language packs (eng, hin, guj) are installed.")
     return "+".join(use)
 
 
-def ocr_image(img: np.ndarray, langs: str = DEFAULT_LANGS, psm: int = 6, use_cache: bool = True) -> list:
-    import pytesseract
-    langs = pick_langs(langs)
-    key = hashlib.sha1(cv2.imencode(".png", img)[1].tobytes() + f"{langs}|{psm}".encode()).hexdigest()
-    cf = CACHE_DIR / f"{key}.json"
-    if use_cache and cf.exists():
-        return [Word(t, tuple(b), c) for t, b, c in json.loads(cf.read_text(encoding="utf-8"))]
-    H, W = img.shape[:2]
-    d = pytesseract.image_to_data(img, lang=langs, config=f"--oem 1 --psm {psm}",
-                                  output_type=pytesseract.Output.DICT)
-    words = []
-    for i, t in enumerate(d["text"]):
-        t = (t or "").strip()
+def ocr_image(gray: np.ndarray, page_index: int, langs: str | None = None) -> Page:
+    """Run Tesseract on a gray/BGR image; return a Page of words with fractional boxes."""
+    langs = langs or pick_langs()
+    h, w = gray.shape[:2]
+    data = pytesseract.image_to_data(gray, lang=langs, config="--psm 6", output_type=pytesseract.Output.DICT)
+    words: list[Word] = []
+    for i, txt in enumerate(data["text"]):
+        txt = (txt or "").strip()
         try:
-            c = float(d["conf"][i])
+            conf = float(data["conf"][i])
         except (TypeError, ValueError):
-            c = -1
-        if not t or c < 0:
+            conf = -1
+        if not txt or conf < 0:
             continue
-        x, y, w, h = d["left"][i], d["top"][i], d["width"][i], d["height"][i]
-        words.append(Word(t, (x / W, y / H, (x + w) / W, (y + h) / H), round(c / 100.0, 3)))
-    if use_cache:
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        cf.write_text(json.dumps([[w.text, list(w.bbox), w.conf] for w in words], ensure_ascii=False), encoding="utf-8")
-    return words
+        x, y, bw, bh = data["left"][i], data["top"][i], data["width"][i], data["height"][i]
+        words.append(Word(txt, x / w, y / h, (x + bw) / w, (y + bh) / h, max(0.0, min(conf / 100.0, 1.0))))
+    return Page(page_index, words, "tesseract").build_lines()
 
 
-def detect_script(text: str) -> tuple[str, str]:
-    """(language, script) by counting letters per script. Digits and punctuation are ignored."""
-    deva = len(re.findall(r"[\u0900-\u097F]", text))
-    guj = len(re.findall(r"[\u0A80-\u0AFF]", text))
-    lat = len(re.findall(r"[A-Za-z]", text))
-    tot = deva + guj + lat
-    if tot == 0:
-        return "en", "Latin"
-    if guj / tot > 0.25 and guj >= deva:
-        return "gu", "Gujarati"
-    if deva / tot > 0.25:
-        return "hi", "Devanagari"
-    return "en", "Latin"
+def mean_conf(page: Page) -> float:
+    return sum(w.conf for w in page.words) / len(page.words) if page.words else 0.0
 
 
-def ocr_cell(img: np.ndarray, bbox_frac: tuple, whitelist: str, scale: float = 2.0):
-    """Re-read one table cell with English only and a restricted alphabet. Returns (text, conf 0-1)."""
-    import pytesseract
-    H, W = img.shape[:2]
-    x0, y0, x1, y1 = bbox_frac
-    pad = 4
-    crop = img[max(int(y0 * H) - pad, 0): int(y1 * H) + pad, max(int(x0 * W) - pad, 0): int(x1 * W) + pad]
-    if crop.size == 0:
-        return "", 0.0
-    crop = cv2.resize(crop, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
-    try:
-        d = pytesseract.image_to_data(crop, lang="eng", config=f"--oem 1 --psm 7 -c tessedit_char_whitelist='{whitelist}'",
-                                      output_type=pytesseract.Output.DICT)
-    except Exception:  # noqa: BLE001  a failed cell re-read keeps the first reading
-        return "", 0.0
-    toks, cs = [], []
-    for t, c in zip(d["text"], d["conf"]):
-        try:
-            c = float(c)
-        except (TypeError, ValueError):
-            continue
-        if (t or "").strip() and c >= 0:
-            toks.append(t.strip())
-            cs.append(c / 100.0)
-    return " ".join(toks), (sum(cs) / len(cs) if cs else 0.0)
+def script_counts(page: Page) -> tuple[int, int]:
+    letters = [c for w in page.words for c in w.text if c.isalpha()]
+    return (sum(1 for c in letters if 0x0900 <= ord(c) <= 0x097F), sum(1 for c in letters if 0x0A80 <= ord(c) <= 0x0AFF))
+
+
+def indic_share(page: Page) -> float:
+    """Share of Hindi/Gujarati letters among all letters on the page."""
+    letters = [c for w in page.words for c in w.text if c.isalpha()]
+    if not letters:
+        return 0.0
+    return sum(1 for c in letters if 0x0900 <= ord(c) <= 0x097F or 0x0A80 <= ord(c) <= 0x0AFF) / len(letters)
+
+
+def ocr_image_auto(gray: np.ndarray, page_index: int, langs: str | None = None) -> Page:
+    """English first (fast and most accurate on Latin text). If the page reads poorly it may
+    be Hindi/Gujarati, so also try all installed packs and keep whichever reads more confidently."""
+    if langs:
+        return ocr_image(gray, page_index, langs)
+    all_langs = pick_langs()
+    first = ocr_image(gray, page_index, "eng" if "eng" in all_langs else all_langs)
+    if all_langs == "eng" or mean_conf(first) >= 0.82:
+        return first
+    second = ocr_image(gray, page_index, all_langs)
+    if not (mean_conf(second) > mean_conf(first) and indic_share(second) > 0.15):
+        return first
+    # Hindi and Gujarati glyphs get confused when both packs run together: if one script clearly
+    # dominates, re-read with English plus only that pack.
+    dev, guj = script_counts(second)
+    for lang, n, other in (("hin", dev, guj), ("guj", guj, dev)):
+        if lang in all_langs.split("+") and n > 0 and n >= 3 * other:
+            third = ocr_image(gray, page_index, f"eng+{lang}")
+            return third if mean_conf(third) >= mean_conf(second) - 0.03 else second
+    return second

@@ -1,77 +1,94 @@
-"""End-to-end on generated fictional notices (native PDFs are fast and exact; scans need Tesseract)."""
+import json
 import shutil
+from pathlib import Path
+
 import numpy as np
 import pytest
-from datagen import dev_set
-from perception.pipeline import process
-from perception import preprocess as PP, quality as Q
 
-needs_tess = pytest.mark.skipif(shutil.which("tesseract") is None, reason="Tesseract not installed")
+from bench.quick_eval import compare
+from datagen.build_dev_set import build
+from perception.pipeline import process
+from perception.preprocess import preprocess
+
+HAVE_TESS = shutil.which("tesseract") is not None
 
 
 @pytest.fixture(scope="module")
 def dev(tmp_path_factory):
-    d = tmp_path_factory.mktemp("dev")
-    dev_set.build(str(d))
-    return d
+    out = tmp_path_factory.mktemp("dev")
+    build(out)
+    return out
 
 
-def test_native_timetable_exact(dev):
-    r = process(dev / "A01.pdf")
-    assert r.supported and r.engine == "native" and r.language == "en"
-    assert r.ref_no.value == "SVNIT/Acad/EndSem/214/2026-27" and r.issue_date.value == "2026-10-26"
-    assert len(r.events) == 6
-    e = r.events[1]
-    assert (e.course_code.value, e.date.value, e.weekday_printed.value, e.start.value, e.end.value, e.venue.value) == \
-        ("CS201", "2026-11-25", "WED", "10:00", "13:00", "LH-101")
-    assert e.date.evidence and e.date.confidence >= 0.9 and e.date.confidence_reason
+def _check(dev, stem, expect_all=True):
+    label = json.loads((dev / f"{stem}.label.json").read_text(encoding="utf-8"))
+    res = process(dev / label["file"])
+    ok, tot, errs = compare(label, res)
+    assert ok == tot, errs
+    return res
 
 
-def test_corrigendum_claim(dev):
-    r = process(dev / "A02.pdf")
-    assert len(r.claims) == 1
-    c = r.claims[0]
-    assert (c.kind, c.target_ref, str(c.target_date), c.field, c.old_value, c.new_value) == \
-        ("CORRECTS", "SVNIT/Acad/EndSem/214/2026-27", "2026-10-26", "venue", "LH-101", "LH-204")
+@pytest.mark.parametrize("stem", [
+    "dev_a_01_clean_en_timetable", "dev_a_02_corr_date_en", "dev_a_03_missing_venue_en",
+    "dev_a_06_hi_timetable", "dev_a_07_gu_timetable", "dev_a_09_merged_dates_en",
+    "dev_a_10_year_defect_en", "dev_a_11_deadline_en"])
+def test_digital_documents_extract_exactly(dev, stem):
+    res = _check(dev, stem)
+    assert res.engine == "native"
 
 
-def test_year_typo_is_kept_as_printed(dev):
-    r = process(dev / "A08.pdf")
-    assert [e.date.value for e in r.events][1] == "2025-11-25" and r.events[1].weekday_printed.value == "WED"
+def test_missing_cell_is_missing_not_guessed(dev):
+    res = process(dev / "dev_a_03_missing_venue_en.pdf")
+    ev = [e for e in res.events if e.course_code.value == "MA201"][0]
+    assert ev.venue.state.value == "missing" and ev.venue.value is None
 
 
-def test_deadline_event(dev):
-    r = process(dev / "A04.pdf")
-    assert [(e.activity, e.date.value) for e in r.events] == [("DEADLINE", "2026-11-05")]
+def test_year_is_not_copied_from_issue_date(dev):
+    res = process(dev / "dev_a_10_year_defect_en.pdf")
+    assert all(e.date.value.startswith("2024-") for e in res.events)  # printed 2024, issue date is 2025
+
+
+def test_merged_date_is_carried_with_lower_confidence(dev):
+    res = process(dev / "dev_a_09_merged_dates_en.pdf")
+    first, second = res.events[0], res.events[1]
+    assert second.date.value == first.date.value
+    assert second.date.confidence < first.date.confidence
+
+
+@pytest.mark.skipif(not HAVE_TESS, reason="Tesseract not installed")
+def test_scan_needs_preprocessing(dev):
+    off = process(dev / "dev_a_04_scan_en.pdf", preprocess=False)
+    on = process(dev / "dev_a_04_scan_en.pdf", preprocess=True)
+    label = json.loads((dev / "dev_a_04_scan_en.label.json").read_text(encoding="utf-8"))
+    assert compare(label, on)[0] > compare(label, off)[0]
 
 
 def test_preprocess_never_modifies_input():
-    img = (np.random.default_rng(0).random((600, 500, 3)) * 255).astype(np.uint8)
+    img = (np.random.default_rng(0).integers(0, 255, (300, 200, 3))).astype(np.uint8)
     before = img.copy()
-    out, steps, _ = PP.preprocess(img)
+    preprocess(img)
     assert np.array_equal(img, before)
 
 
-@needs_tess
-def test_scan_with_preprocessing_reads_table(dev):
-    r = process(dev / "A05.png", preprocess=True)
-    assert [e.course_code.value for e in r.events] == ["CS301", "CS303", "CS305", "CS307"]
-    assert any(w.startswith("preprocessing applied") for w in r.warnings)
+def test_bad_inputs_return_reason_not_exception(tmp_path):
+    for name, data in [("empty.pdf", b""), ("prog.pdf", b"MZ" + b"\0" * 50), ("x.bin", b"hello world")]:
+        f = tmp_path / name
+        f.write_bytes(data)
+        r = process(f)
+        assert r.supported is False and r.unsupported_reason
+    r = process(tmp_path / "missing.pdf")
+    assert r.supported is False
 
 
-@needs_tess
-def test_merged_date_cells_are_carried_down_and_flagged(dev):
-    r = process(dev / "A07.png", preprocess=True)
-    assert [e.date.value for e in r.events] == ["2026-11-24", "2026-11-24", "2026-11-26", "2026-11-26"]
-    assert r.events[1].date.confidence < r.events[0].date.confidence      # inferred cell scores lower
-    assert "merged" in r.events[1].date.confidence_reason
-
-
-@needs_tess
-def test_skew_is_measured():
-    from datagen.make_notice import render_page_image
-    from redteam import degrade as D
-    spec = dev_set.SPECS[0]
-    img = render_page_image(spec)
-    assert abs(Q.measure(img)["skew_deg"]) < 0.3
-    assert abs(abs(Q.measure(D.rotate(img, 3.0))["skew_deg"]) - 3.0) < 0.5
+@pytest.mark.skipif(not HAVE_TESS, reason="Tesseract not installed")
+def test_blank_and_receipt_are_unsupported(tmp_path):
+    from PIL import Image, ImageDraw
+    Image.new("RGB", (800, 1000), "white").save(tmp_path / "blank.png")
+    assert process(tmp_path / "blank.png").supported is False
+    im = Image.new("RGB", (1000, 600), "white")
+    d = ImageDraw.Draw(im)
+    d.text((50, 50), "CAFE RECEIPT   Subtotal 120.00   GST 6.00   Total amount 126.00", fill="black")
+    im = im.resize((2000, 1200))
+    im.save(tmp_path / "receipt.png")
+    r = process(tmp_path / "receipt.png")
+    assert r.supported is False

@@ -3,7 +3,7 @@ import numpy as np
 import cv2
 import pytest
 from perception.pipeline import process
-from perception.intake import intake, MAX_PAGES
+from perception.intake import inspect, MAX_PAGES
 
 
 def _w(tmp_path, name, data: bytes):
@@ -30,17 +30,17 @@ def test_empty_file(tmp_path):
 
 def test_exe_renamed_pdf(tmp_path):
     r = process(_w(tmp_path, "x.pdf", b"MZ\x90\x00" + b"\x00" * 200))
-    assert not r.supported and "not supported" in r.unsupported_reason
+    assert not r.supported and "program file" in r.unsupported_reason
 
 
 def test_truncated_pdf(tmp_path):
     r = process(_w(tmp_path, "t.pdf", b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog"))
-    assert not r.supported and "damaged" in r.unsupported_reason
+    assert not r.supported and "corrupt" in r.unsupported_reason
 
 
 def test_damaged_png(tmp_path):
     r = process(_w(tmp_path, "d.png", b"\x89PNG\r\n\x1a\n" + b"junk" * 50))
-    assert not r.supported and "damaged" in r.unsupported_reason
+    assert not r.supported and "corrupt" in r.unsupported_reason
 
 
 def test_blank_page(tmp_path):
@@ -58,7 +58,7 @@ def test_receipt_is_rejected(tmp_path):
     p = tmp_path / "receipt.png"
     im.save(p)
     r = process(p)
-    assert not r.supported and "does not look like an academic notice" in r.unsupported_reason
+    assert not r.supported and "receipt or invoice" in r.unsupported_reason
 
 
 def test_too_many_pages(tmp_path):
@@ -86,4 +86,6 @@ def test_password_protected_pdf(tmp_path):
 
 def test_intake_hash_is_stable(tmp_path):
     p = _w(tmp_path, "a.png", cv2.imencode(".png", np.zeros((10, 10, 3), np.uint8))[1].tobytes())
-    assert intake(p).sha256 == intake(p).sha256 and len(intake(p).sha256) == 64
+    assert inspect(p).sha256 == inspect(p).sha256 and len(inspect(p).sha256) == 64
+
+
