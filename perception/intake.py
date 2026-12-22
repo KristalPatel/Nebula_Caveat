@@ -1,27 +1,30 @@
-"""S0 INTAKE: type, size, pages, SHA-256, rejects. Never raises: returns a reason instead."""
+"""S0 INTAKE: file type, size, pages, SHA-256, rejects with a plain-language reason.
+
+The original file is never modified. Same hash = duplicate (the caller decides).
+"""
 from __future__ import annotations
+
 import hashlib
+import io
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 15
-MAX_PIXELS = 60_000_000
 
 
 @dataclass
-class IntakeResult:
+class Intake:
     ok: bool
     sha256: str = ""
-    kind: Optional[str] = None      # pdf | image
+    kind: Optional[str] = None  # "pdf" | "image"
     pages: int = 0
     size: int = 0
     reason: Optional[str] = None
-    warning: Optional[str] = None
 
 
-def sha256_of(path) -> str:
+def sha256_file(path: str | Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -34,59 +37,51 @@ def _sniff(head: bytes) -> Optional[str]:
         return "pdf"
     if head.startswith(b"\x89PNG\r\n\x1a\n") or head.startswith(b"\xff\xd8\xff"):
         return "image"
+    if head.startswith(b"MZ"):
+        return "exe"
     return None
 
 
-def intake(path) -> IntakeResult:
-    p = Path(str(path))
-    if not p.exists() or not p.is_file():
-        return IntakeResult(False, reason="The file could not be found.")
+def inspect(path: str | Path) -> Intake:
+    p = Path(path)
+    if not p.is_file():
+        return Intake(False, reason="File not found. Please choose the file again.")
     size = p.stat().st_size
     if size == 0:
-        return IntakeResult(False, size=0, reason="This file is empty.")
-    sha = sha256_of(p)
+        return Intake(False, size=0, reason="The file is empty.")
+    digest = sha256_file(p)
     if size > MAX_BYTES:
-        return IntakeResult(False, sha, size=size,
-                            reason=f"This file is {size / 1e6:.1f} MB; the limit is {MAX_BYTES // 2**20} MB.")
+        return Intake(False, digest, size=size, reason=f"The file is larger than {MAX_BYTES // (1024 * 1024)} MB. Please upload a smaller scan.")
     with open(p, "rb") as f:
         head = f.read(16)
     kind = _sniff(head)
+    if kind == "exe":
+        return Intake(False, digest, size=size, reason="This is a program file, not a notice. Please upload a PDF, PNG or JPG.")
     if kind is None:
-        what = "a program file" if head[:2] == b"MZ" else "not a PDF, PNG or JPG"
-        return IntakeResult(False, sha, size=size,
-                            reason=f"This file type is not supported ({what}). Please upload a PDF, PNG or JPG.")
-    ext = p.suffix.lower()
-    warn = None
-    expected = {"pdf": {".pdf"}, "image": {".png", ".jpg", ".jpeg"}}[kind]
-    if ext not in expected:
-        warn = f"The file name ends in {ext or 'nothing'} but the content is a {kind}; read by content."
-    if kind == "pdf":
-        import pypdfium2 as pdfium
+        return Intake(False, digest, size=size, reason="Unsupported file type. Please upload a PDF, PNG or JPG.")
+    if kind == "image":
         try:
-            doc = pdfium.PdfDocument(str(p))
-            n = len(doc)
-            doc.close()
-        except Exception as e:  # noqa: BLE001
-            msg = str(e).lower()
-            if "password" in msg:
-                return IntakeResult(False, sha, "pdf", size=size,
-                                    reason="This PDF is password-protected, so it cannot be read.")
-            return IntakeResult(False, sha, "pdf", size=size,
-                                reason="This PDF is damaged and cannot be opened.")
-        if n == 0:
-            return IntakeResult(False, sha, "pdf", 0, size, "This PDF has no pages.")
-        if n > MAX_PAGES:
-            return IntakeResult(False, sha, "pdf", n, size,
-                                f"This PDF has {n} pages; the limit is {MAX_PAGES}.")
-        return IntakeResult(True, sha, "pdf", n, size, warning=warn)
-    from PIL import Image
+            from PIL import Image
+
+            with Image.open(p) as im:
+                im.verify()
+        except Exception:
+            return Intake(False, digest, "image", size=size, reason="The image is corrupt and cannot be opened.")
+        return Intake(True, digest, "image", 1, size)
+    # PDF
     try:
-        with Image.open(p) as im:
-            im.verify()
-        with Image.open(p) as im:
-            w, h = im.size
-    except Exception:  # noqa: BLE001
-        return IntakeResult(False, sha, "image", size=size, reason="This image is damaged and cannot be opened.")
-    if w * h > MAX_PIXELS:
-        return IntakeResult(False, sha, "image", 1, size, "This image is too large to process.")
-    return IntakeResult(True, sha, "image", 1, size, warning=warn)
+        import pypdfium2 as pdfium
+
+        pdf = pdfium.PdfDocument(str(p))
+        n = len(pdf)
+        pdf.close()
+    except Exception as e:  # noqa: BLE001
+        msg = str(e).lower()
+        if "password" in msg:
+            return Intake(False, digest, "pdf", size=size, reason="The PDF is password-protected. Please upload an unlocked copy.")
+        return Intake(False, digest, "pdf", size=size, reason="The PDF is corrupt and cannot be opened.")
+    if n == 0:
+        return Intake(False, digest, "pdf", 0, size, "The PDF has no pages.")
+    if n > MAX_PAGES:
+        return Intake(False, digest, "pdf", n, size, f"The PDF has {n} pages; the limit is {MAX_PAGES}.")
+    return Intake(True, digest, "pdf", n, size)

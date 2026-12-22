@@ -1,367 +1,442 @@
-"""Header fields, table rows -> events, deadlines. Never invents: absent -> MISSING, unparseable -> UNREADABLE."""
+"""S3 EXTRACT (rule-based): header fields, timetable rows and per-field confidence.
+
+Works on Page/Line/Word objects, so native-PDF text and OCR text share one code path.
+Nothing is guessed: an absent field is MISSING, an unparseable one is UNREADABLE.
+"""
 from __future__ import annotations
+
 import re
+from dataclasses import dataclass, field
 from typing import Optional
+
 from contracts.schemas import Audience, Event, Evidence, Extracted, FieldState
-from contracts.helpers import missing, unreadable, present
-from .aliases import ACTIVITY_CUES, nfc
-from .common import PageData, Table, union_bbox
-from . import normalize as N
-from .confidence import score
-from .tables import find_header, header_map
+from perception.layout import Line, Page, Word, union_bbox
+from perception import normalize as N
 
-REF_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9\-._]*(?:/[A-Za-z0-9\-._()]+){2,}")
-REF_LABEL = re.compile(r"(ref(?:erence)?\.?\s*(?:no\.?)?|no\.|संदर्भ(?:\s*क्रमांक)?|સંદર્ભ(?:\s*ક્રમાંક)?|ક્રમાંક)\s*[:\-]?", re.I)
-DATE_LABEL = re.compile(r"(?:^|\s)(date[d]?|दिनांक|तारीख|तिथि|તારીખ|દિનાંક|તા\.)\s*[:\-]", re.I)
-NOTICE_WORDS = {"notice", "circular", "corrigendum", "सूचना", "परिपत्र", "સૂચના", "પરિપત્ર", "office order"}
-ROLE = re.compile(r"\b(dean|registrar|controller|head|chairperson|chairman|coordinator|director|convener|incharge|in-charge|officer)\b", re.I)
-SUBJECT = re.compile(r"^\s*(sub(?:ject)?|विषय|વિષય)\s*[:\-]\s*(.+)$", re.I)
+# ---- confidence -----------------------------------------------------------------
 
 
-def ev(page: int, bbox, snippet: str) -> Evidence:
-    return Evidence(page=page, bbox=tuple(round(float(x), 4) for x in bbox), snippet=snippet[:300])
+def score(words: list[Word], fmt_ok: bool = True, structure: float = 1.0) -> tuple[float, str]:
+    """confidence = mean word confidence x structure factor x format factor (0.5 if bad)."""
+    mean = sum(w.conf for w in words) / max(len(words), 1)
+    c = mean * structure * (1.0 if fmt_ok else 0.5)
+    parts = [f"read={mean:.2f}"]
+    if structure < 1.0:
+        parts.append(f"structure={structure:.1f}")
+    if not fmt_ok:
+        parts.append("format check failed (x0.5)")
+    return round(max(0.0, min(c, 1.0)), 3), ", ".join(parts)
 
 
-def _native(p: PageData) -> bool:
-    return p.source == "native"
+def _ev(page: int, words: list[Word], snippet: str) -> Optional[Evidence]:
+    if not words:
+        return None
+    return Evidence(page=page, bbox=union_bbox(words), snippet=snippet[:200])
 
 
-def _line_conf(line) -> Optional[float]:
-    return line.conf
+def missing(reason: str = "not found") -> Extracted:
+    return Extracted(state=FieldState.MISSING, confidence=None, confidence_reason=reason)
 
 
-def table_bbox(p: PageData):
-    boxes = [c.bbox for t in p.tables for r in t.rows for c in r if c.bbox != (0, 0, 0, 0)]
-    return union_bbox(boxes) if boxes else None
+def present(raw: str, value: str, page: int, words: list[Word], fmt_ok: bool = True,
+            structure: float = 1.0, note: str = "") -> Extracted:
+    c, why = score(words, fmt_ok, structure)
+    if note:
+        why += f"; {note}"
+    return Extracted(raw=raw, value=value, state=FieldState.PRESENT, confidence=c,
+                     confidence_reason=why, evidence=_ev(page, words, raw))
 
 
-def in_table(p: PageData, line) -> bool:
-    tb = table_bbox(p)
-    if not tb:
-        return False
-    cy = (line.bbox[1] + line.bbox[3]) / 2
-    return tb[1] - 0.005 <= cy <= tb[3] + 0.005
+def unreadable(raw: str, page: int, words: list[Word], why_text: str) -> Extracted:
+    c, why = score(words, fmt_ok=False)
+    return Extracted(raw=raw, value=None, state=FieldState.UNREADABLE, confidence=min(c, 0.3),
+                     confidence_reason=f"{why}; {why_text}", evidence=_ev(page, words, raw))
 
 
-def _clean_for_ref(text: str) -> str:
-    return re.sub(r"\s*/\s*", "/", text)
+def clean_text(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
 
 
-# ------------------------------------------------------------------------------ header
-def find_ref_tokens(text: str) -> list:
-    return [t.strip(".,;:()") for t in REF_TOKEN.findall(_clean_for_ref(text)) if re.search(r"[A-Za-z]", t)]
+# ---- table header detection --------------------------------------------------------
+_KEYS = {
+    "date": {"date", "दिनांक", "તારીખ"},
+    "day": {"day", "दिन", "વાર"},
+    "time": {"time", "समय", "સમય"},
+    "code": {"code", "कोड", "કોડ"},
+    "name": {"name", "title", "नाम", "નામ"},
+    "venue": {"venue", "room", "स्थान", "સ્થળ"},
+}
+_COURSEISH = ("course", "subject", "कोर्स", "विषय", "કોર્સ", "વિષય")
 
 
-def extract_ref(p: PageData) -> Extracted:
-    top = [l for l in p.lines if l.bbox[1] < 0.5]
-    cands = []
-    for l in top:
-        toks = find_ref_tokens(l.text)
-        if toks:
-            cands.append((bool(REF_LABEL.search(l.text)), l, toks[0]))
-    if not cands:
-        return missing("no reference number found near the top of the first page")
-    cands.sort(key=lambda c: (not c[0], c[1].bbox[1]))
-    labelled, l, tok = cands[0]
-    sc, why = score(_native(p), _line_conf(l), True, 1.0 if labelled else 0.7, 1.0,
-                    "" if labelled else "no 'Ref' label")
-    return present(tok, tok, sc, why, ev(p.page_no, l.bbox, l.text))
+@dataclass
+class Table:
+    keys: list[str]  # column keys in left-to-right order
+    bounds: list[float]  # len(keys)-1 boundaries (page fractions)
+
+    def col_of(self, x0: float) -> str:
+        i = sum(1 for b in self.bounds if x0 >= b)
+        return self.keys[i]
 
 
-def extract_issue_date(p: PageData) -> Extracted:
-    top = [l for l in p.lines if l.bbox[1] < 0.35 and not in_table(p, l)]
-    for l in top:
-        m = DATE_LABEL.search(l.text)
-        if m:
-            ds = N.find_dates(l.text[m.end():])
-            if ds:
-                return _date_field(ds[0], l.text[m.end():][ds[0].span[0]:ds[0].span[1]], p, l, 1.0, "")
-    for l in top:
-        ds = N.find_dates(l.text)
-        if ds:
-            return _date_field(ds[0], l.text[ds[0].span[0]:ds[0].span[1]], p, l, 0.7, "no 'Date' label")
-    return missing("no issue date found near the top of the first page")
+def detect_header(line: Line) -> Optional[Table]:
+    found: dict[str, tuple[float, float]] = {}
+    ws = line.words
+    for i, w in enumerate(ws):
+        tok = w.text.strip(":.").lower()
+        for key, names in _KEYS.items():
+            if tok in names and key not in found:
+                start_i = i
+                if key in ("code", "name"):
+                    for back in (1, 2):
+                        if i - back >= 0 and ws[i - back].text.lower().startswith(_COURSEISH):
+                            start_i = i - back
+                            break
+                found[key] = (ws[start_i].x0, w.x1)
+                break
+    if len(found) < 3:
+        return None
+    ordered = sorted(found.items(), key=lambda kv: kv[1][0])
+    keys = [k for k, _ in ordered]
+    bounds = [ordered[i + 1][1][0] - 0.012 for i in range(len(ordered) - 1)]  # cells are left-aligned under their header
+    return Table(keys, bounds)
 
 
-def _date_field(pd: N.ParsedDate, raw: str, p: PageData, line, structure: float, note: str, conf=None) -> Extracted:
-    c = conf if conf is not None else _line_conf(line)
-    if pd.year is None:
-        return unreadable(raw, "year is not printed, so the date is incomplete", 0.0, ev(p.page_no, line.bbox, line.text))
-    sc, why = score(_native(p), c, not pd.corrected, structure, 1.0, note)
-    return present(raw, pd.iso, sc, why, ev(p.page_no, line.bbox, line.text))
+# ---- document parsing ------------------------------------------------------------------
+_TITLE_WORDS = re.compile(
+    r"time\s*table|timetable|notice|corrigendum|schedule|notification|circular|"
+    r"समय\s*सारणी|सूचना|शुद्धिपत्र|परिपत्र|સમય\s*પત્રક|સૂચના|સુધારા|પરિપત્ર", re.IGNORECASE)
+_DESIGNATION = re.compile(
+    r"dean|registrar|director|head of|head,|hod\b|controller|professor|coordinator|convener|"
+    r"अधिष्ठाता|डीन|कुलसचिव|निदेशक|ડીન|રજિસ્ટ્રાર|નિયામક", re.IGNORECASE)
+_REF = re.compile(
+    r"(?:ref(?:erence)?\.?\s*no\.?|संदर्भ\s*संख्या|સંદર્ભ\s*નં\.?)\s*[:\-]?\s*"
+    r"([A-Za-z0-9][A-Za-z0-9/\-._]*[A-Za-z0-9])", re.IGNORECASE)
+_ISSUER_PICK = re.compile(r"(Head,?\s*\w+|HOD,?\s*\w+|Dean\s*\([^)]*\)|Dean|Registrar|Director|Controller of Examinations)")
+_NOT_ISSUER = re.compile(r"for information|copy to|cc:|notice board|forwarded", re.I)
+_DATE_LABEL = re.compile(r"(?:date|दिनांक|તારીખ)\s*[:\-]\s*", re.IGNORECASE)
+_AY = re.compile(r"(20\d\d)\s*[-–/]\s*((?:20)?\d\d)(?!\d)")
+_DEADLINE = re.compile(r"last\s+date|deadline|on\s+or\s+before|अंतिम\s+तिथि|છેલ્લી\s+તારીખ", re.IGNORECASE)
 
 
-def extract_title(p: PageData) -> Extracted:
-    lines = [l for l in p.lines if l.bbox[1] < 0.5 and not in_table(p, l)]
-    for i, l in enumerate(lines):
-        m = SUBJECT.match(l.text)
-        if m:
-            return _title(p, [l], m.group(2))
-    for i, l in enumerate(lines):
-        if nfc(re.sub(r"[^\w\s]", "", l.text).strip().lower()) in NOTICE_WORDS and i + 1 < len(lines):
-            grp = [lines[i + 1]]
-            h = grp[0].bbox[3] - grp[0].bbox[1]
-            for nxt in lines[i + 2:i + 4]:
-                if abs((nxt.bbox[3] - nxt.bbox[1]) - h) < 0.4 * h and nxt.bbox[1] - grp[-1].bbox[3] < 1.2 * h \
-                        and not N.parse_programme(nxt.text):
-                    grp.append(nxt)
-                else:
-                    break
-            return _title(p, grp, " ".join(g.text for g in grp))
-    for l in lines:
-        if find_ref_tokens(l.text) or DATE_LABEL.search(l.text):
-            continue
-        if any(c in nfc(l.text.lower()) for _, cues in ACTIVITY_CUES for c in cues) or "time table" in l.text.lower():
-            return _title(p, [l], l.text, 0.7, "no 'NOTICE' heading")
-    for i, l in enumerate(lines):          # garbled heading: the line right above the audience line
-        if i > 0 and N.parse_programme(l.text) and not find_ref_tokens(lines[i - 1].text) and not DATE_LABEL.search(lines[i - 1].text):
-            return _title(p, [lines[i - 1]], lines[i - 1].text, 0.7, "heading unclear; read the line above the class line")
-    return missing("no title found")
-
-
-def _title(p, grp, text, structure=1.0, note="") -> Extracted:
-    cs = [g.conf for g in grp if g.conf is not None]
-    c = sum(cs) / len(cs) if cs else None
-    sc, why = score(_native(p), c, True, structure, 1.0, note)
-    t = N.clean_space(text)
-    return present(t, t, sc, why, ev(p.page_no, union_bbox([g.bbox for g in grp]), t))
-
-
-def extract_academic_year(pages: list, title: Extracted) -> Extracted:
-    p = pages[0]
-    for src_text, line in ([(title.value, None)] if title.value else []) + [(l.text, l) for l in p.lines if l.bbox[1] < 0.5]:
-        ay = N.parse_academic_year(src_text)
-        if ay:
-            l = line
-            if l is None:
-                l = next((x for x in p.lines if title.value and title.value[:15] in x.text), p.lines[0])
-            sc, why = score(_native(p), l.conf, True, 1.0 if line is None else 0.7, 1.0,
-                            "" if line is None else "read from header text, not the title")
-            return present(ay, ay, sc, why, ev(p.page_no, l.bbox, l.text))
-    return missing("no academic year printed")
-
-
-def extract_issuer(pages: list) -> Extracted:
-    for p in reversed(pages):
-        cands = [l for l in p.lines if l.bbox[1] > 0.2 and len(l.text) <= 70 and ROLE.search(l.text) and not in_table(p, l)]
-        if cands:
-            l = max(cands, key=lambda x: x.bbox[1])
-            sc, why = score(_native(p), l.conf, True, 1.0, 1.0)
-            t = N.clean_space(l.text)
-            return present(t, t, sc, why, ev(p.page_no, l.bbox, t))
-    return missing("no signing authority found near the bottom of the document")
-
-
-def extract_audience(pages: list) -> Audience:
-    p = pages[0]
-    for l in p.lines:
-        if l.bbox[1] > 0.6 or in_table(p, l):
-            continue
-        prog = N.parse_programme(l.text)
-        if prog:
-            y, s = N.parse_year_semester(l.text)
-            br = []
-            parts = re.split(r"\s[-–—]\s", l.text, maxsplit=1)
-            if len(parts) == 2:
-                br = N.parse_branches(parts[1])
-            return Audience(programme=prog, year=y, semester=s, branches=br)
-    return Audience()
-
-
-def detect_activity(title: Optional[str]) -> str:
-    t = nfc((title or "").lower())
-    for act, cues in ACTIVITY_CUES:
-        if any(c in t for c in cues):
-            return act
+def activity_from_title(title: str) -> str:
+    t = title.lower()
+    if re.search(r"make[\s-]?up|re-?exam|पुनः|ફરી", t):
+        return "MAKEUP"
+    if re.search(r"supplementary|backlog|पूरक|પૂરક", t):
+        return "SUPPLEMENTARY"
+    if re.search(r"mid[\s-]?sem|मध्य|મધ્ય", t):
+        return "MID_SEM"
+    if re.search(r"end[\s-]?sem|अंतिम|અંતિમ", t):
+        return "END_SEM"
+    if re.search(r"exam|परीक्षा|પરીક્ષા", t):
+        return "EXAM"
     return "OTHER"
 
 
-# ------------------------------------------------------------------------------ events from tables
-def _cell_conf(c) -> Optional[float]:
-    return c.conf
+def make_event_id(code: Optional[str], aud: Audience, title: str = "", row: Optional[int] = None) -> str:
+    if row is not None and not code:
+        return f"ROW{row}-{aud.programme or 'X'}{aud.year or ''}"
+    if code:
+        return f"{code}-{aud.programme or 'X'}{aud.year or ''}"
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-")[:24].upper() or "UNTITLED"
+    return f"DEADLINE-{slug}"
 
 
-def _mk_ev(p: PageData, c, extra="") -> Optional[Evidence]:
-    return ev(p.page_no, c.bbox, c.text) if c.bbox != (0, 0, 0, 0) else None
+@dataclass
+class Parsed:
+    ref_no: Extracted
+    issue_date: Extracted
+    issuer: Extracted
+    title: Extracted
+    academic_year: Extracted
+    audience: Audience
+    activity: str
+    events: list[Event]
+    body: list[tuple[int, Line]]  # non-table lines in reading order (page, line)
+    missed_rows: int = 0
+    warnings: list[str] = field(default_factory=list)
 
 
-def _field(p: PageData, cell, kind: str) -> Extracted:
-    """Turn one table cell into an Extracted for a given column kind."""
-    txt = (cell.text or "").strip()
-    if not txt:
-        return missing("cell is empty")
-    structure = 0.7 if cell.inferred else 1.0
-    note = "value carried down from a merged cell" if cell.inferred else ""
-    e = _mk_ev(p, cell)
-    nat = _native(p)
-    if kind == "date":
-        d = N.parse_date(txt)
-        if not d:
-            return unreadable(txt, "could not read a date", 0.0, e)
-        if d.year is None:
-            return unreadable(txt, "year is not printed, so the date is incomplete", 0.0, e)
-        sc, why = score(nat, _cell_conf(cell), not d.corrected, structure, 1.0, note)
-        return present(txt, d.iso, sc, why, e)
-    if kind == "code":
-        c = N.parse_course_code(txt)
-        if not c:
-            return unreadable(txt, "does not look like a course code", 0.0, e)
-        sc, why = score(nat, _cell_conf(cell), True, structure, 1.0, note)
-        return present(txt, c, sc, why, e)
-    if kind == "weekday":
-        w = N.parse_weekday(txt)
-        if not w:
-            return unreadable(txt, "could not read a weekday", 0.0, e)
-        sc, why = score(nat, _cell_conf(cell), True, structure, 1.0, note)
-        return present(txt, w, sc, why, e)
-    if kind in ("start", "end"):
-        t = N.parse_time(txt)
-        if not t:
-            return unreadable(txt, "could not read a time", 0.0, e)
-        sc, why = score(nat, _cell_conf(cell), not t.corrected, structure, 1.0, note)
-        return present(txt, t.hhmm, sc, why, e)
-    if kind == "venue":
-        v = N.clean_venue(txt)
-        sc, why = score(nat, _cell_conf(cell), True, structure, 1.0, note)
-        return present(txt, v, sc, why, e)
-    sc, why = score(nat, _cell_conf(cell), True, structure, 1.0, note)      # course name
-    t = N.clean_space(txt)
-    return present(t, t, sc, why, e)
+def _cell_words(line: Line, table: Table) -> dict[str, list[Word]]:
+    cells: dict[str, list[Word]] = {k: [] for k in table.keys}
+    for w in line.words:
+        cells[table.col_of(w.x0)].append(w)
+    return cells
 
 
-def _time_fields(p, cell):
-    txt = (cell.text or "").strip()
-    if not txt:
-        return missing("cell is empty"), missing("cell is empty")
-    ts = N.find_times(txt)
-    e = _mk_ev(p, cell)
-    structure = 0.7 if cell.inferred else 1.0
-    if not ts:
-        u = unreadable(txt, "could not read a time", 0.0, e)
-        return u, u
-    out = []
-    for t in ts[:2]:
-        sc, why = score(_native(p), cell.conf, not t.corrected, structure, 1.0)
-        out.append(present(txt, t.hhmm, sc, why, e))
-    if len(out) == 1:
-        out.append(missing("only one time printed"))
-    return out[0], out[1]
+def _ctext(ws: list[Word]) -> str:
+    return clean_text(" ".join(w.text for w in ws))
 
 
-def events_from_tables(pages: list, audience: Audience, activity: str) -> list:
-    events = []
-    for p in pages:
-        for tb in p.tables:
-            hi = find_header(tb)
-            if hi is None:
+def parse_document(pages: list[Page]) -> Parsed:
+    from perception import matrix
+
+    body: list[tuple[int, Line]] = []
+    matrix_events: list[Event] = []
+    matrix_warnings: list[str] = []
+    table: Optional[Table] = None
+    rows: list[dict] = []
+    last_date: Optional[tuple[int, str, list[Word], N.ParsedDate]] = None
+    in_table = False
+    for pg in pages:
+        mx = matrix.parse_page(pg)
+        if mx:  # matrix timetable page: columns = programmes, rows = dates
+            matrix_events.extend(mx.events)
+            matrix_warnings.extend(mx.warnings)
+            body.extend((pg.index, ln) for ln in pg.lines if ln.bbox[3] <= mx.y_top or ln.bbox[1] >= mx.y_bottom)
+            continue
+        for ln in pg.lines:
+            hdr = detect_header(ln)
+            if hdr:
+                table, in_table = hdr, True
                 continue
-            hm = header_map([c.text for c in tb.rows[hi]])
-            for row in tb.rows[hi + 1:]:
-                get = lambda k: row[hm[k]] if k in hm and hm[k] < len(row) else None  # noqa: E731
-                code_c, date_c = get("course_code"), get("date")
-                if not ((code_c and code_c.text.strip()) or (date_c and date_c.text.strip())):
+            if table and in_table:
+                cells = _cell_words(ln, table)
+                code_txt = _ctext(cells.get("code", []))
+                anchored = bool(N.COURSE_CODE_RE.search(code_txt.upper())) if "code" in table.keys else bool(N.find_dates(_ctext(cells.get("date", []))))
+                if anchored:
+                    rows.append({"page": pg.index, "cells": cells, "line": ln})
                     continue
-                f_missing = lambda why: missing(why)  # noqa: E731
-                code = _field(p, code_c, "code") if code_c else f_missing("no course code column")
-                name = _field(p, get("course_name"), "name") if get("course_name") else f_missing("no course name column")
-                date = _field(p, date_c, "date") if date_c else f_missing("no date column")
-                wd = _field(p, get("day"), "weekday") if get("day") else f_missing("no day column")
-                if get("time"):
-                    st, en = _time_fields(p, get("time"))
-                else:
-                    st = _field(p, get("start"), "start") if get("start") else f_missing("no start time column")
-                    en = _field(p, get("end"), "end") if get("end") else f_missing("no end time column")
-                venue = _field(p, get("venue"), "venue") if get("venue") else f_missing("no venue column")
-                aud = audience.model_copy(deep=True)
-                if get("branch") and get("branch").text.strip():
-                    b = N.parse_branches(get("branch").text)
-                    if b:
-                        aud.branches = b
-                events.append(Event(event_id="", activity=activity, course_code=code, course_name=name, audience=aud,
-                                    date=date, weekday_printed=wd, start=st, end=en, venue=venue))
-    return events
+                other = [k for k, v in cells.items() if v and k != "name"]
+                if rows and cells.get("name") and not other and rows[-1]["page"] == pg.index:
+                    rows[-1]["cells"]["name"] = rows[-1]["cells"]["name"] + cells["name"]  # wrapped name
+                    continue
+                if _DESIGNATION.search(ln.text) or not any(cells.values()):
+                    in_table = False
+            body.append((pg.index, ln))
+    head = [(p, l) for p, l in body]
+    top = head[:14]
+
+    # --- header fields ---
+    ref = missing("no reference number found")
+    for p, l in top:
+        m = _REF.search(l.text)
+        if m:
+            ws = l.words
+            ref = present(m.group(1).rstrip(".,"), m.group(1).rstrip(".,"), p, ws, note="matched Ref. No. label")
+            break
+    if ref.state == FieldState.MISSING:
+        for p, l in top:
+            mn = re.match(r"\s*(?:No|Ref)\b\.?\s*[:.\-]?\s*(.+?)\s*$", clean_text(l.text), re.I)
+            if not mn:
+                continue
+            cand = mn.group(1)
+            dts = N.find_dates(cand)
+            if dts and dts[-1].span[1] >= len(N.to_ascii_digits(cand)) - 1:
+                cand = cand[: dts[-1].span[0]].strip()  # the date printed at the end of the line is the issue date
+            if "/" not in cand:
+                continue
+            if re.fullmatch(r"[A-Za-z][\w .]*(?:/[\w .\-]*){2,}", cand):
+                ref = present(cand, cand.replace(" ", ""), p, l.words, note="matched 'No.' line")
+            else:
+                ref = unreadable(cand, p, l.words, "reference number part is unclear or handwritten")
+            break
+    issue = missing("no issue date found")
+    for p, l in top:
+        m = _DATE_LABEL.search(l.text)
+        pd = N.parse_date(l.text[m.end():]) if m else None
+        if pd:
+            issue = _date_extracted(pd, p, l.words)
+            break
+    if issue.state == FieldState.MISSING:  # no "Date:" label: a date on the header lines above the title
+        for i, (p, l) in enumerate(top):
+            if _TITLE_WORDS.search(l.text) and not _REF.search(l.text) and i > 0:
+                break
+            ds = [d for d in N.find_dates(l.text) if d.year]
+            if ds and not _AY.fullmatch(l.text.strip()):
+                issue = _date_extracted(ds[-1], p, l.words, note="date found in the letterhead, no 'Date:' label")
+                break
+    title_ex = missing("no title found")
+    title_text = ""
+    title_line = None
+    for p, l in head[:25]:
+        if _TITLE_WORDS.search(l.text) and not _REF.search(l.text):
+            title_line = (p, l)
+            title_text = clean_text(l.text)
+            title_ex = present(title_text, title_text, p, l.words)
+            break
+    issuer = missing("no designation found")
+    for p, l in reversed(head):
+        if _DESIGNATION.search(l.text) and len(l.text) < 90 and not _NOT_ISSUER.search(l.text):
+            mi = _ISSUER_PICK.search(l.text)
+            t = clean_text(mi.group(1)).rstrip(",") if mi else clean_text(l.text)
+            issuer = present(t, t, p, l.words)
+            break
+    ay = missing("no academic year found")
+    for p, l in ([title_line] if title_line else []) + top:
+        m = _AY.search(clean_text(l.text))
+        if m:
+            val = f"{m.group(1)}-{m.group(2)[-2:]}"
+            ay = present(m.group(0), val, p, l.words, note="from title or ref line")
+            break
+
+    # --- audience: the audience-like line with most fields ---
+    best, best_n = {"programme": None, "year": None, "semester": None, "branches": []}, -1
+    for _p, l in head[:25]:
+        a = N.parse_audience(l.text)
+        n = sum(1 for k in ("programme", "year", "semester") if a[k]) + (1 if a["branches"] else 0)
+        if n > best_n:
+            best, best_n = a, n
+    aud = Audience(**best)
+    activity = activity_from_title(title_text)
+
+    # --- events ---
+    events: list[Event] = []
+    carried: Optional[tuple] = None
+    for r in rows:
+        events.append(_row_event(r, table, aud, activity, carried))
+        d = events[-1].date
+        if d.state != FieldState.MISSING and "carried" not in d.confidence_reason:
+            carried = (d, events[-1].weekday_printed)
+    events = [e.model_copy(update={"activity": activity}) for e in matrix_events] + events
+    # no table header found (OCR lost it): parse rows by pattern, with lower confidence
+    if table is None and not matrix_events:
+        events.extend(_fallback_events(body, aud, activity))
+    if not events:
+        events.extend(_deadline_events(head, aud, title_text))
+    # deadline-style notice (no table): a "last date" sentence with a date
+    if not rows and not events:  # (deadline notice)
+        for p, l in head:
+            if _DEADLINE.search(l.text):
+                ds = N.find_dates(l.text)
+                if ds:
+                    pd = ds[-1]  # "extended from A to B": the new deadline is the last date
+                    ev_date = _date_extracted(pd, p, l.words)
+                    events.append(Event(
+                        event_id=make_event_id(None, aud, title_text), activity="DEADLINE",
+                        course_code=missing("not applicable"), course_name=missing("not applicable"),
+                        audience=aud, date=ev_date, weekday_printed=missing(), start=missing(),
+                        end=missing(), venue=missing()))
+                    break
+    return Parsed(ref, issue, issuer, title_ex, ay, aud, activity, events, body, warnings=matrix_warnings)
 
 
-# ------------------------------------------------------------------------------ paragraphs / sentences
-DEADLINE_CUES = ["last date", "deadline", "on or before", "not later than", "अंतिम तिथि", "अंतिम तारीख", "अंतिम दिनांक",
-                 "છેલ્લી તારીખ", "છેલ્લી તા", "છેલ્લી તારીખ"]
-EXTEND_CUES = ["extended", "extension", "लंबी", "बढ़ा", "बढाई", "લંબાવી", "લંબાવ", "વધારો"]
+def _date_extracted(pd: N.ParsedDate, page: int, words: list[Word], structure: float = 1.0, note: str = "") -> Extracted:
+    if pd.year is None:
+        return unreadable(pd.raw, page, words, "year not printed; not copied from elsewhere")
+    return present(pd.raw, pd.iso, page, words, fmt_ok=pd.valid, structure=structure,
+                   note=note or ("" if pd.valid else "not a real calendar date"))
 
 
-def paragraphs(p: PageData) -> list:
-    """Lines outside tables, merged into paragraphs by vertical gap. -> list[(text, bbox, conf)]."""
-    lines = [l for l in p.lines if not in_table(p, l) and l.bbox[1] > 0.12 and l.bbox[1] < 0.9]
-    paras, cur = [], []
-    for l in lines:
-        if cur:
-            h = cur[-1].bbox[3] - cur[-1].bbox[1]
-            if l.bbox[1] - cur[-1].bbox[3] > 0.9 * h:
-                paras.append(cur)
-                cur = []
-        cur.append(l)
-    if cur:
-        paras.append(cur)
-    out = []
-    for g in paras:
-        cs = [x.conf for x in g if x.conf is not None]
-        out.append((" ".join(x.text for x in g), union_bbox([x.bbox for x in g]), sum(cs) / len(cs) if cs else None))
+def _row_event(r: dict, table: Table, aud: Audience, activity: str, carried) -> Event:
+    pg, cells, line = r["page"], r["cells"], r["line"]
+    code_ws = cells.get("code", [])
+    code_txt = _ctext(code_ws)
+    code_val = N.normalize_course_code(code_txt)
+    code = present(code_txt, code_val, pg, code_ws) if code_val else unreadable(code_txt, pg, code_ws, "not a course code")
+    name_ws = cells.get("name", [])
+    name = present(_ctext(name_ws), _ctext(name_ws), pg, name_ws) if name_ws else missing("empty cell")
+
+    date = missing("empty cell")
+    wd = missing("no weekday column")
+    date_ws = cells.get("date", [])
+    if date_ws:
+        pd = N.parse_date(_ctext(date_ws))
+        date = _date_extracted(pd, pg, date_ws) if pd else unreadable(_ctext(date_ws), pg, date_ws, "not a date")
+    elif carried and "date" in table.keys:
+        cd, cwd = carried
+        date = cd.model_copy(update={"confidence": round((cd.confidence or 0) * 0.7, 3),
+                                     "confidence_reason": cd.confidence_reason + "; carried down from merged date cell (x0.7)"})
+        wd = cwd
+    if "day" in table.keys and cells.get("day"):
+        dws = cells["day"]
+        w = N.find_weekday(_ctext(dws))
+        wd = present(_ctext(dws), w, pg, dws) if w else unreadable(_ctext(dws), pg, dws, "not a weekday")
+
+    start = end = missing("empty cell")
+    tws = cells.get("time", [])
+    if tws:
+        tr = N.parse_time_range(_ctext(tws))
+        if tr:
+            s, e, ok = tr
+            start = present(_ctext(tws), s, pg, tws, fmt_ok=ok)
+            end = present(_ctext(tws), e, pg, tws, fmt_ok=ok)
+        else:
+            start = unreadable(_ctext(tws), pg, tws, "not a time range")
+            end = unreadable(_ctext(tws), pg, tws, "not a time range")
+    vws = cells.get("venue", [])
+    venue = present(_ctext(vws), _ctext(vws), pg, vws) if vws else missing("empty cell")
+    return Event(event_id=make_event_id(code_val, aud), activity=activity, course_code=code,
+                 course_name=name, audience=aud, date=date, weekday_printed=wd, start=start,
+                 end=end, venue=venue)
+
+
+_FB_VENUE = re.compile(r"((?:Main|Central|Seminar|Exam)\s+Hal[l1I]|[A-Z]{1,4}[- ]?\d{1,3}[A-Z]?)\s*$")
+
+
+def _fallback_events(body: list[tuple[int, Line]], aud: Audience, activity: str) -> list[Event]:
+    """Rows found by pattern (date + time range) when no table header was detected."""
+    out: list[Event] = []
+    for p, ln in body:
+        text = clean_text(ln.text)
+        ds = N.find_dates(text)
+        tm = N._TIME_RANGE.search(N.to_ascii_digits(text))
+        if not ds or not tm:
+            continue
+        ws, structure = ln.words, 0.8
+        tr = N.parse_time_range(text)
+        wd_txt = text[ds[0].span[1]: tm.start()]
+        wd = N.find_weekday(wd_txt)
+        rest = N.to_ascii_digits(text)[tm.end():].strip()
+        toks = rest.split()
+        vm = _FB_VENUE.search(rest)
+        venue_raw = vm.group(1) if vm else None
+        body_rest = rest[: vm.start()].strip() if vm else rest
+        cm = N.COURSE_CODE_RE.search(body_rest.upper())
+        code_val = f"{cm.group(1)}{cm.group(2)}" if cm else None
+        name_txt = clean_text(body_rest[cm.end():]) if cm else clean_text(" ".join(body_rest.split()[1:]))
+        code_raw = cm.group(0) if cm else (body_rest.split()[0] if body_rest.split() else "")
+        n = len(out) + 1
+        note = "no table header found; row read by pattern"
+        out.append(Event(
+            event_id=make_event_id(code_val, aud, row=n), activity=activity,
+            course_code=present(code_raw, code_val, p, ws, structure=structure, note=note) if code_val
+            else unreadable(code_raw, p, ws, "course code not readable"),
+            course_name=present(name_txt, name_txt, p, ws, structure=structure, note=note) if name_txt else missing("not found"),
+            audience=aud, date=_date_extracted(ds[0], p, ws, structure=structure, note=note),
+            weekday_printed=present(wd_txt.strip(), wd, p, ws, structure=structure) if wd else missing("no weekday read"),
+            start=present(text[tm.start():tm.end()], tr[0], p, ws, fmt_ok=tr[2], structure=structure, note=note) if tr else missing(),
+            end=present(text[tm.start():tm.end()], tr[1], p, ws, fmt_ok=tr[2], structure=structure, note=note) if tr else missing(),
+            venue=present(venue_raw, clean_text(venue_raw), p, ws, structure=structure, note=note) if venue_raw else missing("not found")))
     return out
 
 
-_ABBR = ["No.", "no.", "Ref.", "ref.", "Dt.", "dt.", "Sr.", "Dr.", "Prof.", "M.Sc.", "B.Tech.", "M.Tech.", "Ph.D.", "i.e.", "e.g.", "a.m.", "p.m."]
+_DL_CUE = re.compile(r"\b(on or before|no later than|before|by|last date|deadline|till|until|due on|scheduled on)\b", re.I)
+_DL_SKIP = re.compile(r"extend|reschedul|postpon|instead of|in place of|supersed|cancel", re.I)
+_DL_RANGE = re.compile(r"\d\s*(?:st|nd|rd|th)?\s*[\-–]\s*\d{1,2}\s*(?:st|nd|rd|th)?\s*[A-Za-z]|[A-Za-z]{3,9}[,.]?\s*\d{4}\s*\)?\s*[\-–]")
 
 
-def sentences(text: str) -> list:
-    t = text
-    for i, a in enumerate(_ABBR):
-        t = t.replace(a, a.replace(".", f"\u0001{i}\u0002"))
-    parts = re.split(r"(?<=[।!?])\s+|(?<=[A-Za-z0-9\)])\.\s+(?=[A-Z])", t)
-    out = []
-    for s in parts:
-        s = re.sub(r"\u0001\d+\u0002", ".", s).strip()
-        if s:
-            out.append(s)
+def _deadline_events(head: list[tuple[int, Line]], aud: Audience, title_text: str) -> list[Event]:
+    """One DEADLINE/SCHEDULED event per sentence with a single dated cue ("before 11th December, 2026").
+    Date ranges are skipped: the contract holds one date per event (reported, not guessed)."""
+    from perception.claims import _SPLIT, _paragraphs
+
+    out: list[Event] = []
+    seen: set[tuple[str, str]] = set()
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", title_text).strip("-")[:20].upper() or "NOTICE"
+    for para in _paragraphs(head):
+        text = clean_text(" ".join(l.text for _, l in para))
+        page, words = para[0][0], [w for _, l in para for w in l.words]
+        for sent in (x.strip() for x in _SPLIT.split(text)):
+            m = _DL_CUE.search(sent)
+            if not m or _DL_SKIP.search(sent):
+                continue
+            ds = [d for d in N.find_dates(sent[m.end():]) if d.year]
+            if not ds:
+                continue
+            d = ds[0]
+            tail = sent[m.end(): m.end() + d.span[1] + 6]
+            if _DL_RANGE.search(sent[m.end() + max(d.span[0] - 2, 0): m.end() + d.span[1] + 14]) and re.search(r"[\-–]", tail):
+                continue  # a date range, not a single deadline
+            act = "SCHEDULED" if m.group(1).lower() == "scheduled on" else "DEADLINE"
+            if (act, d.iso) in seen:
+                continue
+            seen.add((act, d.iso))
+            n = len(out) + 1
+            out.append(Event(
+                event_id=f"{act}-{slug}-{n}", activity=act, course_code=missing("not applicable"),
+                course_name=present(sent[:140], sent[:140], page, words[:1] or words, structure=0.8, note="sentence the date came from"),
+                audience=aud, date=_date_extracted(d, page, words, structure=0.8, note="date taken from a sentence, not a table"),
+                weekday_printed=missing(), start=missing(), end=missing(), venue=missing()))
     return out
-
-
-def deadlines(pages: list, audience: Audience) -> list:
-    evs = []
-    for p in pages:
-        for text, bbox, conf in paragraphs(p):
-            for s in sentences(text):
-                sl = nfc(s.lower())
-                if not any(c in sl for c in DEADLINE_CUES):
-                    continue
-                ds = N.find_dates(s)
-                ds = [d for d in ds if d.year is not None]
-                if not ds:
-                    continue
-                ext = any(c in sl for c in EXTEND_CUES)
-                refd = _target_date_index(s, ds)
-                cand = [d for i, d in enumerate(ds) if i != refd]
-                if not cand:
-                    continue
-                d = cand[-1] if ext else cand[0]
-                raw = s[d.span[0]:d.span[1]]
-                sc, why = score(_native(p), conf, not d.corrected, 1.0, 1.0, "date found in a sentence about a deadline")
-                date = present(raw, d.iso, sc, why, ev(p.page_no, bbox, s))
-                evs.append(Event(event_id="", activity="DEADLINE", course_code=missing("not a course-specific event"),
-                                 course_name=missing("not a course-specific event"), audience=audience.model_copy(deep=True),
-                                 date=date, weekday_printed=missing("not printed"), start=missing("not printed"),
-                                 end=missing("not printed"), venue=missing("not printed")))
-    return evs
-
-
-_DATED = re.compile(r"(dated?|dt\.?|दिनांक|દિનાંક|તારીખ)\s*[:\-]?\s*$", re.I)
-
-
-def _target_date_index(s: str, ds: list) -> Optional[int]:
-    """Index of the date that identifies the referenced notice (after 'dated' or right after a ref number)."""
-    sn = N.to_ascii_digits(s)
-    for i, d in enumerate(ds):
-        before = s[:d.span[0]].rstrip()
-        if _DATED.search(before + " ") or _DATED.search(before):
-            return i
-        if REF_TOKEN.search(_clean_for_ref(before[-45:])) and i == 0 and len(ds) >= 2:
-            return i
-    return None

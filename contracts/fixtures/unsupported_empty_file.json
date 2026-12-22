@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "doc_id": "0000000000000000000000000000000000000000000000000000000000000000",
+  "source_name": "empty.pdf",
+  "supported": false,
+  "unsupported_reason": "The file is empty.",
+  "language": null,
+  "script": null,
+  "ref_no": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "unsupported input",
+    "evidence": null
+  },
+  "issue_date": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "unsupported input",
+    "evidence": null
+  },
+  "issuer": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "unsupported input",
+    "evidence": null
+  },
+  "title": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "unsupported input",
+    "evidence": null
+  },
+  "academic_year": {
+    "raw": null,
+    "value": null,
+    "state": "missing",
+    "confidence": null,
+    "confidence_reason": "unsupported input",
+    "evidence": null
+  },
+  "events": [],
+  "claims": [],
+  "quality": {},
+  "engine": "none",
+  "seconds": 0.0,
+  "warnings": []
+}

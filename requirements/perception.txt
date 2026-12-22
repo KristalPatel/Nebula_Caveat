@@ -1,12 +1,14 @@
-# Perception (A). All permissive licences. Install: pip install -r requirements/perception.txt
-# Also needs the Tesseract program with eng, hin, guj data (see docs/setup_A.md).
+# Person A (perception). Free and open-source only. Licences: pdfplumber MIT, pypdfium2 Apache-2.0/BSD,
+# opencv BSD-3 (Apache-2.0 from 4.5), pytesseract Apache-2.0, Pillow HPND, pydantic MIT, fpdf2 LGPL (dev data only).
+pydantic>=2.6
 pdfplumber>=0.11
 pypdfium2>=4.30
+opencv-python-headless>=4.9
 pytesseract>=0.3.10
-opencv-python-headless>=4.8
-pydantic>=2.5
-rapidfuzz>=3.0
-reportlab>=4.0
-pillow>=10.0
 numpy>=1.26
+Pillow>=10.0
+python-dateutil>=2.9
+# synthetic data generator (datagen/) and tests
+fpdf2>=2.8
+uharfbuzz>=0.39
 pytest>=8.0
