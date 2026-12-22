@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS edges (
 CREATE TABLE IF NOT EXISTS rule_results (
     doc_id TEXT NOT NULL REFERENCES documents(doc_id), rule_id TEXT NOT NULL,
     event_id TEXT, status TEXT NOT NULL, severity TEXT NOT NULL, message TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS assessments (
+    doc_id TEXT PRIMARY KEY REFERENCES documents(doc_id), decision TEXT NOT NULL,
+    payload TEXT NOT NULL, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS reviews (
     id INTEGER PRIMARY KEY, doc_id TEXT NOT NULL REFERENCES documents(doc_id),
     reviewer TEXT NOT NULL, action TEXT NOT NULL, note TEXT NOT NULL, at TEXT NOT NULL);
@@ -45,21 +48,45 @@ def connect(path: str = "caveat.db") -> sqlite3.Connection:
     return conn
 
 
+def _insert_extraction(conn: sqlite3.Connection, result: dict) -> bool:
+    """Insert without committing. Returns False for a duplicate file."""
+    doc_id = result["doc_id"]
+    cur = conn.execute("INSERT OR IGNORE INTO documents VALUES (?, ?, ?)",
+                       (doc_id, result["source_name"], now()))
+    if cur.rowcount == 0:
+        return False
+    conn.execute("INSERT INTO extractions VALUES (?, ?)", (doc_id, json.dumps(result)))
+    for table, key in (("events", "event_id"), ("claims", "claim_id")):
+        for item in result.get(table, []):
+            conn.execute(f"INSERT INTO {table} VALUES (?, ?, ?)", (doc_id, item[key], json.dumps(item)))
+    return True
+
+
 def save_extraction(conn: sqlite3.Connection, result: dict) -> bool:
     """Store one ExtractionResult (as a dict). Returns False for a duplicate file."""
-    doc_id = result["doc_id"]
     with conn:
-        cur = conn.execute(
-            "INSERT OR IGNORE INTO documents VALUES (?, ?, ?)",
-            (doc_id, result["source_name"], now()))
-        if cur.rowcount == 0:
+        return _insert_extraction(conn, result)
+
+
+def save_processed(conn: sqlite3.Connection, result: dict, assessment: dict, actor: str = "system") -> bool:
+    """Atomically store extraction, rule results, assessment and an audit entry.
+    Returns False (and changes nothing) for a duplicate file. Any database error rolls everything back."""
+    from store import audit  # local import: audit itself imports this module
+
+    with conn:
+        if not _insert_extraction(conn, result):
             return False
-        conn.execute("INSERT INTO extractions VALUES (?, ?)", (doc_id, json.dumps(result)))
-        for table, key in (("events", "event_id"), ("claims", "claim_id")):
-            for item in result.get(table, []):
-                conn.execute(f"INSERT INTO {table} VALUES (?, ?, ?)",
-                             (doc_id, item[key], json.dumps(item)))
+        _insert_rule_results(conn, result["doc_id"], assessment["rules"])
+        conn.execute("INSERT INTO assessments VALUES (?, ?, ?, ?)",
+                     (result["doc_id"], assessment["decision"], json.dumps(assessment), now()))
+        audit.log(conn, actor, "ingest", commit=False, doc_id=result["doc_id"],
+                  source_name=result["source_name"], decision=assessment["decision"],
+                  reasons=assessment["reasons"])
     return True
+
+
+def has_document(conn: sqlite3.Connection, doc_id: str) -> bool:
+    return conn.execute("SELECT 1 FROM documents WHERE doc_id = ?", (doc_id,)).fetchone() is not None
 
 
 def get_extraction(conn: sqlite3.Connection, doc_id: str) -> dict | None:
@@ -67,10 +94,62 @@ def get_extraction(conn: sqlite3.Connection, doc_id: str) -> dict | None:
     return json.loads(row["payload"]) if row else None
 
 
+def _insert_rule_results(conn: sqlite3.Connection, doc_id: str, results: list[dict]) -> None:
+    conn.execute("DELETE FROM rule_results WHERE doc_id = ?", (doc_id,))
+    conn.executemany(
+        "INSERT INTO rule_results VALUES (?, ?, ?, ?, ?, ?)",
+        [(doc_id, r["rule_id"], r.get("event_id"), r["status"], r["severity"], r["message"])
+         for r in results])
+
+
 def save_rule_results(conn: sqlite3.Connection, doc_id: str, results: list[dict]) -> None:
     with conn:
-        conn.execute("DELETE FROM rule_results WHERE doc_id = ?", (doc_id,))
-        conn.executemany(
-            "INSERT INTO rule_results VALUES (?, ?, ?, ?, ?, ?)",
-            [(doc_id, r["rule_id"], r.get("event_id"), r["status"], r["severity"], r["message"])
-             for r in results])
+        _insert_rule_results(conn, doc_id, results)
+
+
+def list_extractions(conn: sqlite3.Connection) -> list[dict]:
+    """All stored ExtractionResults as dicts, in a stable order."""
+    rows = conn.execute("SELECT payload FROM extractions ORDER BY doc_id").fetchall()
+    return [json.loads(r["payload"]) for r in rows]
+
+
+def add_edge(conn: sqlite3.Connection, new_id: str, old_id: str, source: str = "certificate",
+             certificate: dict | None = None) -> bool:
+    """Record an accepted supersession edge (new replaces old). Returns False if it already exists.
+    The certificate check that decides whether an edge may be added is P3; this only stores it."""
+    if source not in ("certificate", "human"):
+        raise ValueError("edge source must be 'certificate' or 'human'")
+    with conn:
+        cur = conn.execute("INSERT OR IGNORE INTO edges VALUES (?, ?, ?, ?)",
+                           (new_id, old_id, source, json.dumps(certificate or {})))
+    return cur.rowcount == 1
+
+
+def list_edges(conn: sqlite3.Connection) -> list[dict]:
+    rows = conn.execute("SELECT new_id, old_id, source, certificate FROM edges ORDER BY new_id, old_id").fetchall()
+    return [{**dict(r), "certificate": json.loads(r["certificate"])} for r in rows]
+
+
+def get_assessment(conn: sqlite3.Connection, doc_id: str) -> dict | None:
+    row = conn.execute("SELECT payload FROM assessments WHERE doc_id = ?", (doc_id,)).fetchone()
+    return json.loads(row["payload"]) if row else None
+
+
+def list_documents(conn: sqlite3.Connection, decision: str | None = None) -> list[dict]:
+    """Documents with their stored decision, oldest first. `decision` filters (e.g. 'REVIEW' for the queue)."""
+    sql = ("SELECT d.doc_id, d.source_name, d.added_at, a.decision FROM documents d "
+           "LEFT JOIN assessments a ON a.doc_id = d.doc_id")
+    args: tuple = ()
+    if decision:
+        sql += " WHERE a.decision = ?"
+        args = (decision,)
+    return [dict(r) for r in conn.execute(sql + " ORDER BY d.added_at, d.doc_id", args).fetchall()]
+
+
+def find_doc_ids(conn: sqlite3.Connection, prefix: str) -> list[str]:
+    """Doc ids starting with `prefix`; an exact id wins over longer matches."""
+    prefix = prefix.strip().lower()
+    if not prefix:
+        return []
+    ids = [r["doc_id"] for r in conn.execute("SELECT doc_id FROM documents ORDER BY doc_id")]
+    return [prefix] if prefix in ids else [i for i in ids if i.startswith(prefix)]
