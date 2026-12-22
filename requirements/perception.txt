@@ -12,3 +12,4 @@ python-dateutil>=2.9
 fpdf2>=2.8
 uharfbuzz>=0.39
 pytest>=8.0
+reportlab>=4.0
