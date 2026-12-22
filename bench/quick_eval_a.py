@@ -112,7 +112,7 @@ def main(dev_dir="data/dev/a"):
                 "wrong": [[r[0], r[1], r[2], r[3], r[4]] for r in s["rows"] if r[3] is not None and not r[5]]}
             for d, s in v.items()} for k, v in res.items()}}, ensure_ascii=False, indent=1), encoding="utf-8")
     lines = ["# Week 1 accuracy (A's dev set, field level)", "",
-             "Same 12 labelled documents and the same comparison rules for both arms. Missing or wrong values count as errors.", "",
+             f"Same {len(res['with_preprocessing'])} labelled documents and the same comparison rules for both arms. Missing or wrong values count as errors.", "",
              "| Arm | Header | Events | Claims | Overall |", "|---|---|---|---|---|"]
     for k, s in summ.items():
         g = s["by_group"]
