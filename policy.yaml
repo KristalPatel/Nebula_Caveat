@@ -1,0 +1,3 @@
+# Decision policy. Tuned on dev data and frozen on 1 January (P4).
+confidence_threshold: 0.85      # critical fields below this go to review
+known_issuers: []               # empty = do not restrict issuers; a missing issuer still goes to review
