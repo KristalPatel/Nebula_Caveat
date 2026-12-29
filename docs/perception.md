@@ -21,6 +21,21 @@ file -> S0 intake -> per page: native text? -> words + tables (pdfplumber)
 | Confidence | `confidence.py` | `source_base x format_ok x structure_ok x agreement`, with a reason string beside every score. Starting values, not calibrated yet. |
 | Baseline | `baseline.py` | B0: embedded text or raw OCR plus plain regex per line. The thing CAVEAT must beat. |
 
+## Confidence formula
+`score = source x format x structure x quality x agreement` (0 to 1)
+
+| Part | Value |
+|---|---|
+| source | 0.98 for digital text; for scans, the average OCR word confidence |
+| format | 1.0, or 0.5 when an OCR mistake in the value had to be repaired |
+| structure | 1.0 clean cell; 0.9 labelled line; 0.8 sentence; 0.7 merged cell or missing label |
+| quality | 0.8 if the scan is blurred (Laplacian variance < 1.0) or noisy (> 11), else 1.0 |
+| agreement | 0.6 if a second OCR reading of the uncleaned image does not show the value, else 1.0 |
+
+Missing values have no score. Unreadable values score 0. Quality and agreement apply to scans only.
+The limits come from a small test on drawn notices and are not calibrated on real ones.
+A score is not proof of correctness; validation is reported separately. Change claims are not scored yet.
+
 ## Rules the code follows
 - Never invent: absent -> `missing`; text present but unparseable -> `unreadable`. A date without a printed year is `unreadable`; the year is never copied from the issue date.
 - Years and weekdays are read exactly as printed (a typo stays a typo) so B's rules can catch it. An impossible date such as 31.02.2026 is kept ISO-shaped (`2026-02-31`) for the same reason.

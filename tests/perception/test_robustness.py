@@ -48,17 +48,30 @@ def test_blank_page(tmp_path):
     assert not r.supported and r.unsupported_reason
 
 
-def test_receipt_is_rejected(tmp_path):
-    from PIL import Image, ImageDraw
-    im = Image.new("RGB", (900, 1100), "white")
-    d = ImageDraw.Draw(im)
-    for i, t in enumerate(["CITY STORES", "Bill No 4471", "Item Qty Price", "Rice 2 120.00", "Oil 1 180.00", "Subtotal 300.00",
-                           "GST 18% 54.00", "Total Amount 354.00", "Paid by cash", "Thank you"]):
-        d.text((60, 80 + 60 * i), t, fill="black")
-    p = tmp_path / "receipt.png"
+def _text_image(tmp_path, lines):
+    from PIL import Image, ImageDraw, ImageFont
+    from datagen.fonts import find_font
+    im = Image.new("RGB", (1200, 1400), "white")
+    d, font = ImageDraw.Draw(im), ImageFont.truetype(find_font("Latin"), 34)
+    for i, t in enumerate(lines):
+        d.text((80, 100 + 80 * i), t, font=font, fill="black")
+    p = tmp_path / "t.png"
     im.save(p)
-    r = process(p)
-    assert not r.supported and "does not look like an academic notice" in r.unsupported_reason
+    return process(p, use_cache=False)
+
+
+def test_receipt_is_read(tmp_path):
+    r = _text_image(tmp_path, ["CITY STORES", "Bill No 4471", "Rice 2 120.00", "Oil 1 180.00", "Subtotal 300.00",
+                               "GST 54.00", "Total Amount 354.00", "Paid by cash"])
+    assert r.supported and r.doc_type == "receipt" and not r.events
+    values = {f.name: f.value for f in r.fields}
+    assert (values["item_1_amount"], values["item_2_amount"], values["subtotal"], values["tax"], values["total"]) == \
+        ("120.00", "180.00", "300.00", "54.00", "354.00")
+
+
+def test_poster_is_rejected(tmp_path):
+    r = _text_image(tmp_path, ["CULTURAL NIGHT", "Music, dance and food", "Come with your friends"])
+    assert not r.supported and "does not look like" in r.unsupported_reason
 
 
 def test_too_many_pages(tmp_path):

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "doc_id": "0303030303030303030303030303030303030303030303030303030303030303",
   "source_name": "f3_no_reference.pdf",
   "supported": true,
@@ -91,6 +91,8 @@
       "snippet": "2026-27"
     }
   },
+  "doc_type": null,
+  "fields": [],
   "events": [
     {
       "event_id": "03030303:E1",

@@ -1,0 +1,18 @@
+{
+  "conflicts": [{
+    "subject": "CS201 Data Structures, 2026-11-25", "field": "venue", "kind": "cross_document",
+    "values": [
+      {"value": "LH-101", "doc_id": "0101010101010101010101010101010101010101010101010101010101010101", "source_name": "f1_timetable.pdf",
+       "evidence": {"page": 1, "bbox": [0.1, 0.4, 0.9, 0.45], "snippet": "LH-101"}},
+      {"value": "LH-305", "doc_id": "0303030303030303030303030303030303030303030303030303030303030303", "source_name": "f3_no_reference.pdf",
+       "evidence": {"page": 1, "bbox": [0.1, 0.4, 0.9, 0.45], "snippet": "LH-305"}}
+    ],
+    "explanation": "Venue differs: LH-101 (f1_timetable.pdf) vs LH-305 (f3_no_reference.pdf). Neither notice says it corrects the other."
+  }],
+  "suggestions": [{
+    "suggestion_id": "0808:S1", "subject": "Hostel Fee Notice", "field": "total",
+    "read_value": "9500", "suggested_value": null,
+    "reason": "Items add to 10000 but the printed total is 9500. Check which is wrong.",
+    "evidence": [{"page": 1, "bbox": [0.1, 0.4, 0.9, 0.45], "snippet": "Total: 9,500"}]
+  }]
+}

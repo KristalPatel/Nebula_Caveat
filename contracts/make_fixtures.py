@@ -1,10 +1,11 @@
-"""Writes the six frozen fixtures B builds against:  python -m contracts.make_fixtures
+"""Writes the eight fixtures B builds against:  python -m contracts.make_fixtures
 F1 clean timetable | F2 its explicit corrigendum | F3 same event, different venue, NO reference |
-F4 weekday does not match the date | F5 different branch, similar title | F6 unsupported document."""
+F4 weekday does not match the date | F5 different branch, similar title | F6 unsupported document |
+F7 internship notice | F8 fee notice whose printed total is wrong."""
 import json
 from pathlib import Path
 from datetime import date
-from .schemas import (ExtractionResult, Event, Audience, ChangeClaim, Evidence)
+from .schemas import (ExtractionResult, Event, Audience, ChangeClaim, Evidence, DocField)
 from .helpers import present, missing
 
 OUT = Path(__file__).parent / "fixtures"
@@ -55,11 +56,25 @@ def build():
     f5 = ExtractionResult(**base(d5, "f5_other_branch.pdf", "SVNIT/Acad/EndSem/219/2026-27", ("2026-10-27", "27.10.2026")), events=[
         event(1, d5, "EC203", "Data Structures", ("2026-11-25", "25.11.2026"), ("WED", "Wednesday"), ("10:00", "10:00 AM"), ("13:00", "01:00 PM"), "LH-204", ECE)])
     m = missing("document not read")
-    f6 = ExtractionResult(doc_id=SHA(6), source_name="f6_receipt.png", supported=False,
-                          unsupported_reason="This does not look like an academic notice (for example a receipt, poster or other document).",
+    f6 = ExtractionResult(doc_id=SHA(6), source_name="f6_poster.png", supported=False,
+                          unsupported_reason="This does not look like a notice or a receipt (for example a poster or a photo).",
                           ref_no=m, issue_date=m, issuer=m, title=m, academic_year=m, engine="none", seconds=0.2)
+    def F(name, raw, value=None, snip=None):
+        return DocField(name=name, **P(raw, value, snip=snip).model_dump())
+
+    f7 = ExtractionResult(**base(SHA(7), "f7_internship.pdf", "SVNIT/TP/12/2026-27", ("2026-11-10", "10.11.2026"),
+                                 issuer="Training and Placement Officer", title="Internship Opportunity"),
+                          doc_type="internship", fields=[
+        F("company", "Example Labs"), F("stipend", "Rs 20000", "20000", "Stipend: Rs 20000 per month"),
+        F("apply_by", "20.12.2026", "2026-12-20", "Apply by 20.12.2026")])
+    f8 = ExtractionResult(**base(SHA(8), "f8_fee_wrong_total.pdf", "SVNIT/Hostel/7/2026-27", ("2026-11-10", "10.11.2026"),
+                                 issuer="Chief Warden", title="Hostel Fee Notice"),
+                          doc_type="fee", fields=[
+        F("tuition_fee", "8000"), F("lab_fee", "1000"), F("library_fee", "1000"),
+        F("total", "9,500", "9500", "Total: 9,500")])
     return {"f1_clean_timetable": f1, "f2_explicit_corrigendum": f2, "f3_no_reference_venue_change": f3,
-            "f4_weekday_mismatch": f4, "f5_other_branch_similar_title": f5, "f6_unsupported": f6}
+            "f4_weekday_mismatch": f4, "f5_other_branch_similar_title": f5, "f6_unsupported": f6,
+            "f7_internship": f7, "f8_fee_wrong_total": f8}
 
 
 if __name__ == "__main__":

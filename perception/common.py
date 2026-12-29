@@ -51,6 +51,7 @@ class PageData:
     quality: dict = field(default_factory=dict)
     steps: list = field(default_factory=list)      # preprocessing steps applied
     image: Any = None            # BGR image actually read (scans) for the Document screen
+    second_text: Optional[str] = None   # OCR of the uncleaned image, when cleaning changed it
 
 
 def union_bbox(boxes) -> tuple:

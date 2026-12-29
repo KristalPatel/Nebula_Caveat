@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.1",
+  "doc_id": "0707070707070707070707070707070707070707070707070707070707070707",
+  "source_name": "f7_internship.pdf",
+  "supported": true,
+  "unsupported_reason": null,
+  "language": "en",
+  "script": "Latin",
+  "ref_no": {
+    "raw": "SVNIT/TP/12/2026-27",
+    "value": "SVNIT/TP/12/2026-27",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "SVNIT/TP/12/2026-27"
+    }
+  },
+  "issue_date": {
+    "raw": "10.11.2026",
+    "value": "2026-11-10",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "10.11.2026"
+    }
+  },
+  "issuer": {
+    "raw": "Training and Placement Officer",
+    "value": "Training and Placement Officer",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "Training and Placement Officer"
+    }
+  },
+  "title": {
+    "raw": "Internship Opportunity",
+    "value": "Internship Opportunity",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "Internship Opportunity"
+    }
+  },
+  "academic_year": {
+    "raw": "2026-27",
+    "value": "2026-2027",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "2026-27"
+    }
+  },
+  "doc_type": "internship",
+  "fields": [
+    {
+      "raw": "Example Labs",
+      "value": "Example Labs",
+      "state": "present",
+      "confidence": 0.98,
+      "confidence_reason": "native text 0.98; format ok; clean cell",
+      "evidence": {
+        "page": 1,
+        "bbox": [
+          0.1,
+          0.4,
+          0.9,
+          0.45
+        ],
+        "snippet": "Example Labs"
+      },
+      "name": "company"
+    },
+    {
+      "raw": "Rs 20000",
+      "value": "20000",
+      "state": "present",
+      "confidence": 0.98,
+      "confidence_reason": "native text 0.98; format ok; clean cell",
+      "evidence": {
+        "page": 1,
+        "bbox": [
+          0.1,
+          0.4,
+          0.9,
+          0.45
+        ],
+        "snippet": "Stipend: Rs 20000 per month"
+      },
+      "name": "stipend"
+    },
+    {
+      "raw": "20.12.2026",
+      "value": "2026-12-20",
+      "state": "present",
+      "confidence": 0.98,
+      "confidence_reason": "native text 0.98; format ok; clean cell",
+      "evidence": {
+        "page": 1,
+        "bbox": [
+          0.1,
+          0.4,
+          0.9,
+          0.45
+        ],
+        "snippet": "Apply by 20.12.2026"
+      },
+      "name": "apply_by"
+    }
+  ],
+  "events": [],
+  "claims": [],
+  "quality": {
+    "text_layer": 1.0,
+    "pages": 1.0
+  },
+  "engine": "native",
+  "seconds": 0.1,
+  "warnings": []
+}

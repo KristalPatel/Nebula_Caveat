@@ -1,4 +1,4 @@
-"""CAVEAT contract v1.0 (frozen 19 Dec). Owner: A (Kristal). Approver: B.
+"""CAVEAT contract v1.1 (v1.0 frozen 19 Dec; 1.1 adds only optional fields, 26 Dec). Owner: A (Kristal). Approver: B.
 
 Perception (A) produces ExtractionResult. Trust (B) consumes it and produces Assessment.
 Change procedure: issue -> both agree -> A edits -> version bump -> fixtures updated
@@ -9,7 +9,7 @@ from enum import Enum
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 
 
 class FieldState(str, Enum):
@@ -31,6 +31,11 @@ class Extracted(BaseModel):
     confidence: Optional[float] = Field(None, ge=0, le=1)
     confidence_reason: str = ""
     evidence: Optional[Evidence] = None
+
+
+class DocField(Extracted):
+    """A named value from a notice that is not a timetable row, e.g. apply_by, tuition_fee."""
+    name: str
 
 
 class Audience(BaseModel):
@@ -78,6 +83,8 @@ class ExtractionResult(BaseModel):
     issuer: Extracted
     title: Extracted
     academic_year: Extracted
+    doc_type: Optional[str] = None            # academic_schedule, internship, fee, event, generic
+    fields: list[DocField] = []
     events: list[Event] = []
     claims: list[ChangeClaim] = []
     quality: dict[str, float] = {}
@@ -95,6 +102,34 @@ class RuleResult(BaseModel):
     evidence: Optional[Evidence] = None
 
 
+class ConflictValue(BaseModel):
+    value: Optional[str] = None
+    doc_id: str
+    source_name: str
+    evidence: Optional[Evidence] = None
+
+
+class Conflict(BaseModel):
+    """Shape of each entry in Assessment.conflicts."""
+    subject: str                              # which event or field, readable by a person
+    field: str
+    kind: Literal["within_document", "cross_document", "cross_attempt"]
+    values: list[ConflictValue] = Field(min_length=2)   # every competing value is kept
+    explanation: str
+
+
+class Suggestion(BaseModel):
+    """A proposed fix. The value read is never overwritten."""
+    suggestion_id: str
+    subject: str
+    field: str
+    read_value: Optional[str] = None
+    suggested_value: Optional[str] = None     # None: flag it, but the right value is not known
+    reason: str
+    evidence: list[Evidence] = []
+    status: Literal["pending", "accepted", "rejected"] = "pending"
+
+
 class Assessment(BaseModel):
     doc_id: str
     decision: Literal["AUTO_ACCEPT", "REVIEW", "REJECT"]
@@ -103,3 +138,4 @@ class Assessment(BaseModel):
     matches: list[dict]
     certificates: list[dict]
     conflicts: list[dict]
+    suggestions: list[Suggestion] = []

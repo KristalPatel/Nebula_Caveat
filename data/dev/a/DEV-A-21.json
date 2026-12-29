@@ -1,0 +1,54 @@
+{
+  "case_id": "DEV-A-21",
+  "group_id": "dev-a-21",
+  "author": "A",
+  "documents": [
+    "A13.png"
+  ],
+  "fields": {
+    "A13.png": []
+  },
+  "header": {
+    "ref_no": "SVNIT/Hostel/Fee/18/2026-27",
+    "issue_date": "2026-11-05",
+    "issuer": "Chief Warden",
+    "academic_year": "2026-2027",
+    "title": "Hostel Fee Notice"
+  },
+  "audience": {},
+  "claims": [],
+  "relations": [],
+  "tags": [
+    "fee",
+    "wrong_total",
+    "en"
+  ],
+  "verified_by_human": true,
+  "note": "Fictional sample from datagen/make_a6.py; a human must verify by eye before use.",
+  "per_doc": {
+    "A13.png": {
+      "header": {
+        "ref_no": "SVNIT/Hostel/Fee/18/2026-27",
+        "issue_date": "2026-11-05",
+        "issuer": "Chief Warden",
+        "academic_year": "2026-2027",
+        "title": "Hostel Fee Notice"
+      },
+      "audience": {},
+      "claims": [],
+      "tags": [
+        "fee",
+        "wrong_total",
+        "en"
+      ],
+      "values": {
+        "room_rent": "12000",
+        "mess_advance": "18000",
+        "maintenance_fee": "1500",
+        "total": "30500"
+      }
+    }
+  },
+  "verified_by": "Kristal",
+  "verified_on": "2026-12-27"
+}

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "doc_id": "0505050505050505050505050505050505050505050505050505050505050505",
   "source_name": "f5_other_branch.pdf",
   "supported": true,
@@ -91,6 +91,8 @@
       "snippet": "2026-27"
     }
   },
+  "doc_type": null,
+  "fields": [],
   "events": [
     {
       "event_id": "05050505:E1",

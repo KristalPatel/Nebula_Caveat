@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 from contracts.schemas import ExtractionResult
 from contracts.helpers import missing
-from . import quality as Q, preprocess as PP, ocr as OCR, text_layer as TL, tables as T, fields as F, claims as C
+from . import quality as Q, preprocess as PP, ocr as OCR, text_layer as TL, tables as T, fields as F, claims as C, doctypes as D, agreement as A, textdocs as TD
 from .common import PageData, Word, group_lines
 from .intake import intake
 
@@ -74,6 +74,8 @@ def _ocr_page(img: np.ndarray, page_no: int, do_pre: bool, use_cache: bool, step
     words = _nfc_words(_ocr_adaptive(ocr_img, use_cache))
     gray = Q.to_gray(work)
     p = PageData(page_no, "tesseract", words, group_lines(words), [], q, steps, work)
+    if steps:                                      # second attempt: the same page without cleaning
+        p.second_text = " ".join(w.text for w in _nfc_words(_ocr_adaptive(img, use_cache)))
     tbs = T.scan_tables(gray, words, page_no) or T.word_table(words, page_no)
     p.tables = tbs
     for tb in tbs:
@@ -133,6 +135,24 @@ def _empty(sha: str, name: str, reason: str, t0: float, quality=None) -> Extract
                             engine="none", seconds=round(time.time() - t0, 3))
 
 
+def page_images(path, preprocess: bool = True) -> dict:
+    """page number -> BGR image that the evidence boxes refer to (used by the Document screen)."""
+    path = str(path)
+    if path.lower().endswith((".txt", ".docx")):
+        return {p.page_no: TD.render(p) for p in TD.pages(path)}
+    if not path.lower().endswith(".pdf"):
+        return {1: _ocr_page(_read_image(path), 1, preprocess, True).image}
+    import pdfplumber
+    out = {}
+    with pdfplumber.open(path) as pdf:
+        for i, pg in enumerate(pdf.pages[:10]):
+            img = _render_pdf_page(path, i)
+            if not TL.is_usable(TL.page_words(pg)):           # scanned page: use the cleaned image
+                img = _ocr_page(img, i + 1, preprocess, True).image
+            out[i + 1] = img
+    return out
+
+
 def process(path, preprocess: bool = True, use_cache: bool = True, steps=None) -> ExtractionResult:
     t0 = time.time()
     name = Path(str(path)).name
@@ -154,7 +174,9 @@ def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, ste
         return _empty(it.sha256, name, it.reason or "The file could not be read.", t0)
     warnings = [it.warning] if it.warning else []
     pages: list[PageData] = []
-    if it.kind == "pdf":
+    if it.kind in ("text", "docx"):
+        pages = TD.pages(path)
+    elif it.kind == "pdf":
         import pdfplumber
         with pdfplumber.open(path) as pdf:
             for i, pg in enumerate(pdf.pages):
@@ -166,11 +188,14 @@ def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, ste
     else:
         pages.append(_ocr_page(_read_image(path), 1, do_pre, use_cache, steps_cfg))
     full = "\n".join(l.text for p in pages for l in p.lines)
+    if len(full.strip()) < 15 and it.kind in ("text", "docx"):
+        return _empty(it.sha256, name, "This text is too short to be a notice or receipt, so it is not supported.", t0)
     if len(full.strip()) < 15:
         return _empty(it.sha256, name, "No readable text was found (blank or unreadable page).", t0,
                       {k: v for k, v in pages[0].quality.items() if isinstance(v, float)})
-    if not looks_like_notice(full):
-        return _empty(it.sha256, name, "This does not look like an academic notice (for example a receipt, poster or other document).", t0)
+    doc_type = D.detect_type([l.text for p in pages for l in p.lines], looks_like_notice(full))
+    if doc_type is None:
+        return _empty(it.sha256, name, "This does not look like a notice or a receipt (for example a poster or a photo).", t0)
     lang, script = OCR.detect_script(full)
     p1 = pages[0]
     ref = F.extract_ref(p1)
@@ -180,10 +205,14 @@ def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, ste
     issuer = F.extract_issuer(pages)
     aud = F.extract_audience(pages)
     act = F.detect_activity(title.value)
-    events = F.events_from_tables(pages, aud, act) + F.deadlines(pages, aud)
+    tabled, events = [], []
+    if doc_type != "receipt":                  # a bill has no exams or deadlines
+        tabled = F.events_from_tables(pages, aud, act)
+        events = tabled + F.exams_from_sentences(pages, aud, act, tabled) + F.deadlines(pages, aud)
+    values = D.extract_fields(doc_type, pages)
     for n, e in enumerate(events, 1):
         e.event_id = f"{it.sha256[:8]}:E{n}"
-    claims = C.extract_claims(pages, ref.value, it.sha256, title.value or "")
+    claims = [] if doc_type == "receipt" else C.extract_claims(pages, ref.value, it.sha256, title.value or "")
     q = {}
     for k, v in pages[0].quality.items():
         if isinstance(v, (int, float)):
@@ -194,12 +223,15 @@ def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, ste
     if steps:
         warnings.append("preprocessing applied: " + ", ".join(steps))
     engine = "native" if all(p.source == "native" for p in pages) else "tesseract"
-    if not events and not claims:
-        warnings.append("no events or change claims were found in this notice")
-    return ExtractionResult(doc_id=it.sha256, source_name=name, supported=True, language=lang, script=script,
+    if not events and not claims and not values:
+        warnings.append("no events, values or change claims were found")
+    result = ExtractionResult(doc_id=it.sha256, source_name=name, supported=True, language=lang, script=script,
                             ref_no=ref, issue_date=issue, issuer=issuer, title=title, academic_year=ay,
-                            events=events, claims=claims, quality=q, engine=engine,
+                            doc_type=doc_type, fields=values, events=events, claims=claims, quality=q, engine=engine,
                             seconds=round(time.time() - t0, 3), warnings=warnings)
+    A.adjust(result, pages)
+    result.seconds = round(time.time() - t0, 3)
+    return result
 
 
 if __name__ == "__main__":

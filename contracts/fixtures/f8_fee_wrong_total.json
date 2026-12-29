@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.1",
+  "doc_id": "0808080808080808080808080808080808080808080808080808080808080808",
+  "source_name": "f8_fee_wrong_total.pdf",
+  "supported": true,
+  "unsupported_reason": null,
+  "language": "en",
+  "script": "Latin",
+  "ref_no": {
+    "raw": "SVNIT/Hostel/7/2026-27",
+    "value": "SVNIT/Hostel/7/2026-27",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "SVNIT/Hostel/7/2026-27"
+    }
+  },
+  "issue_date": {
+    "raw": "10.11.2026",
+    "value": "2026-11-10",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "10.11.2026"
+    }
+  },
+  "issuer": {
+    "raw": "Chief Warden",
+    "value": "Chief Warden",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "Chief Warden"
+    }
+  },
+  "title": {
+    "raw": "Hostel Fee Notice",
+    "value": "Hostel Fee Notice",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "Hostel Fee Notice"
+    }
+  },
+  "academic_year": {
+    "raw": "2026-27",
+    "value": "2026-2027",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "native text 0.98; format ok; clean cell",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.1,
+        0.4,
+        0.9,
+        0.45
+      ],
+      "snippet": "2026-27"
+    }
+  },
+  "doc_type": "fee",
+  "fields": [
+    {
+      "raw": "8000",
+      "value": "8000",
+      "state": "present",
+      "confidence": 0.98,
+      "confidence_reason": "native text 0.98; format ok; clean cell",
+      "evidence": {
+        "page": 1,
+        "bbox": [
+          0.1,
+          0.4,
+          0.9,
+          0.45
+        ],
+        "snippet": "8000"
+      },
+      "name": "tuition_fee"
+    },
+    {
+      "raw": "1000",
+      "value": "1000",
+      "state": "present",
+      "confidence": 0.98,
+      "confidence_reason": "native text 0.98; format ok; clean cell",
+      "evidence": {
+        "page": 1,
+        "bbox": [
+          0.1,
+          0.4,
+          0.9,
+          0.45
+        ],
+        "snippet": "1000"
+      },
+      "name": "lab_fee"
+    },
+    {
+      "raw": "1000",
+      "value": "1000",
+      "state": "present",
+      "confidence": 0.98,
+      "confidence_reason": "native text 0.98; format ok; clean cell",
+      "evidence": {
+        "page": 1,
+        "bbox": [
+          0.1,
+          0.4,
+          0.9,
+          0.45
+        ],
+        "snippet": "1000"
+      },
+      "name": "library_fee"
+    },
+    {
+      "raw": "9,500",
+      "value": "9500",
+      "state": "present",
+      "confidence": 0.98,
+      "confidence_reason": "native text 0.98; format ok; clean cell",
+      "evidence": {
+        "page": 1,
+        "bbox": [
+          0.1,
+          0.4,
+          0.9,
+          0.45
+        ],
+        "snippet": "Total: 9,500"
+      },
+      "name": "total"
+    }
+  ],
+  "events": [],
+  "claims": [],
+  "quality": {
+    "text_layer": 1.0,
+    "pages": 1.0
+  },
+  "engine": "native",
+  "seconds": 0.1,
+  "warnings": []
+}

@@ -1,7 +1,10 @@
 """Find fonts for Latin / Devanagari / Gujarati on Linux, Windows or macOS.
+The Noto fonts shipped in datagen/assets/fonts are used first, so every machine renders the same.
 Override with env vars CAVEAT_FONT_LATIN, CAVEAT_FONT_DEVANAGARI, CAVEAT_FONT_GUJARATI (and *_BOLD)."""
 import os
 from pathlib import Path
+
+BUNDLED = Path(__file__).parent / "assets" / "fonts"
 
 _CANDS = {
     "Latin": ["/usr/share/fonts/truetype/noto/NotoSans-{w}.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-{w}.ttf",
@@ -23,6 +26,9 @@ def find_font(script: str, bold: bool = False) -> str:
     if env and Path(env).exists():
         return env
     w, b, B, S = ("Bold", "bd", "Bold", "b") if bold else ("Regular", "", "", "")
+    own = BUNDLED / f"NotoSans{'' if script == 'Latin' else script}-{w}.ttf"
+    if own.exists():
+        return str(own)
     for c in _CANDS[script]:
         p = c.format(w=w, b=b, B=B, S=S)
         if Path(p).exists():

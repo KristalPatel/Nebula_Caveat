@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "doc_id": "0606060606060606060606060606060606060606060606060606060606060606",
-  "source_name": "f6_receipt.png",
+  "source_name": "f6_poster.png",
   "supported": false,
-  "unsupported_reason": "This does not look like an academic notice (for example a receipt, poster or other document).",
+  "unsupported_reason": "This does not look like a notice or a receipt (for example a poster or a photo).",
   "language": null,
   "script": null,
   "ref_no": {
@@ -46,6 +46,8 @@
     "confidence_reason": "document not read",
     "evidence": null
   },
+  "doc_type": null,
+  "fields": [],
   "events": [],
   "claims": [],
   "quality": {},

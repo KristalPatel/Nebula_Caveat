@@ -1,0 +1,86 @@
+{
+  "case_id": "DEV-A-23",
+  "group_id": "dev-a-23",
+  "author": "A",
+  "documents": [
+    "A15.png",
+    "A16.png"
+  ],
+  "fields": {
+    "A15.png": [
+      {
+        "event": "CS301-BTECH2",
+        "course_code": "CS301",
+        "date": "2026-12-14",
+        "start": "10:00",
+        "end": "13:00",
+        "venue": "LH-101"
+      }
+    ],
+    "A16.png": [
+      {
+        "event": "CS301-BTECH2",
+        "course_code": "CS301",
+        "date": "2026-12-14",
+        "start": "10:00",
+        "end": "13:00",
+        "venue": "LH-305"
+      }
+    ]
+  },
+  "header": {
+    "ref_no": "SVNIT/Acad/Mid/61/2026-27",
+    "issue_date": "2026-11-10",
+    "issuer": "Registrar",
+    "academic_year": "2026-2027",
+    "title": "Mid Semester Examination"
+  },
+  "audience": {},
+  "claims": [],
+  "relations": [],
+  "tags": [
+    "sentence",
+    "conflict_venue",
+    "en"
+  ],
+  "verified_by_human": true,
+  "note": "Fictional sample from datagen/make_a6.py; a human must verify by eye before use.",
+  "per_doc": {
+    "A15.png": {
+      "header": {
+        "ref_no": "SVNIT/Acad/Mid/61/2026-27",
+        "issue_date": "2026-11-10",
+        "issuer": "Registrar",
+        "academic_year": "2026-2027",
+        "title": "Mid Semester Examination"
+      },
+      "audience": {},
+      "claims": [],
+      "tags": [
+        "sentence",
+        "conflict_venue",
+        "en"
+      ],
+      "values": {}
+    },
+    "A16.png": {
+      "header": {
+        "ref_no": "SVNIT/Acad/Mid/67/2026-27",
+        "issue_date": "2026-11-18",
+        "issuer": "Registrar",
+        "academic_year": "2026-2027",
+        "title": "Mid Semester Examination"
+      },
+      "audience": {},
+      "claims": [],
+      "tags": [
+        "sentence",
+        "conflict_venue",
+        "en"
+      ],
+      "values": {}
+    }
+  },
+  "verified_by": "Kristal",
+  "verified_on": "2026-12-27"
+}

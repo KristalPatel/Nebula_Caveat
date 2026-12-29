@@ -1,0 +1,58 @@
+{
+  "case_id": "DEV-A-22",
+  "group_id": "dev-a-22",
+  "author": "A",
+  "documents": [
+    "A14.png"
+  ],
+  "fields": {
+    "A14.png": []
+  },
+  "header": {
+    "ref_no": "<absent>",
+    "issue_date": "2026-11-07",
+    "issuer": "<absent>",
+    "academic_year": "<absent>",
+    "title": "<absent>"
+  },
+  "audience": {},
+  "claims": [],
+  "relations": [],
+  "tags": [
+    "receipt",
+    "scan",
+    "en"
+  ],
+  "verified_by_human": true,
+  "note": "Fictional sample from datagen/make_a6.py; a human must verify by eye before use.",
+  "per_doc": {
+    "A14.png": {
+      "header": {
+        "ref_no": "<absent>",
+        "issue_date": "2026-11-07",
+        "issuer": "<absent>",
+        "academic_year": "<absent>",
+        "title": "<absent>"
+      },
+      "audience": {},
+      "claims": [],
+      "tags": [
+        "receipt",
+        "scan",
+        "en"
+      ],
+      "values": {
+        "item_1_amount": "150.00",
+        "item_2_amount": "90.00",
+        "item_3_amount": "420.00",
+        "subtotal": "660.00",
+        "tax": "33.00",
+        "total": "693.00",
+        "cash": "700.00",
+        "change": "7.00"
+      }
+    }
+  },
+  "verified_by": "Kristal",
+  "verified_on": "2026-12-27"
+}

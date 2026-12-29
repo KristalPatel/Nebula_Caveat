@@ -1,6 +1,7 @@
 """S0 INTAKE: type, size, pages, SHA-256, rejects. Never raises: returns a reason instead."""
 from __future__ import annotations
 import hashlib
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -14,7 +15,7 @@ MAX_PIXELS = 60_000_000
 class IntakeResult:
     ok: bool
     sha256: str = ""
-    kind: Optional[str] = None      # pdf | image
+    kind: Optional[str] = None      # pdf | image | text | docx
     pages: int = 0
     size: int = 0
     reason: Optional[str] = None
@@ -37,6 +38,26 @@ def _sniff(head: bytes) -> Optional[str]:
     return None
 
 
+def _typed_kind(p: Path, head: bytes) -> Optional[str]:
+    """DOCX and TXT are accepted only when both the name and the content fit."""
+    ext = p.suffix.lower()
+    if ext == ".docx" and head.startswith(b"PK"):
+        try:
+            with zipfile.ZipFile(p) as z:
+                fits = "word/document.xml" in z.namelist() and sum(i.file_size for i in z.infolist()) <= 5 * MAX_BYTES
+            return "docx" if fits else None
+        except zipfile.BadZipFile:
+            return None
+    if ext == ".txt":
+        data = p.read_bytes()
+        try:
+            data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            return None
+        return None if b"\0" in data else "text"
+    return None
+
+
 def intake(path) -> IntakeResult:
     p = Path(str(path))
     if not p.exists() or not p.is_file():
@@ -51,10 +72,13 @@ def intake(path) -> IntakeResult:
     with open(p, "rb") as f:
         head = f.read(16)
     kind = _sniff(head)
+    typed = _typed_kind(p, head)
+    if kind is None and typed:
+        return IntakeResult(True, sha, typed, 1, size)
     if kind is None:
-        what = "a program file" if head[:2] == b"MZ" else "not a PDF, PNG or JPG"
+        what = "a program file" if head[:2] == b"MZ" else "not a PDF, PNG, JPG, DOCX or TXT"
         return IntakeResult(False, sha, size=size,
-                            reason=f"This file type is not supported ({what}). Please upload a PDF, PNG or JPG.")
+                            reason=f"This file type is not supported ({what}). Please upload a PDF, PNG, JPG, DOCX or TXT.")
     ext = p.suffix.lower()
     warn = None
     expected = {"pdf": {".pdf"}, "image": {".png", ".jpg", ".jpeg"}}[kind]

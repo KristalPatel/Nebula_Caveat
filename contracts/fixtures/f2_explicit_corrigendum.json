@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "doc_id": "0202020202020202020202020202020202020202020202020202020202020202",
   "source_name": "f2_corrigendum.pdf",
   "supported": true,
@@ -91,6 +91,8 @@
       "snippet": "2026-27"
     }
   },
+  "doc_type": null,
+  "fields": [],
   "events": [],
   "claims": [
     {

@@ -7,6 +7,7 @@ from contracts.helpers import missing, unreadable, present
 from .aliases import ACTIVITY_CUES, nfc
 from .common import PageData, Table, union_bbox
 from . import normalize as N
+from . import sentences as S
 from .confidence import score
 from .tables import find_header, header_map
 
@@ -14,7 +15,7 @@ REF_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9\-._]*(?:/[A-Za-z0-9\-._()]+){2,}"
 REF_LABEL = re.compile(r"(ref(?:erence)?\.?\s*(?:no\.?)?|no\.|संदर्भ(?:\s*क्रमांक)?|સંદર્ભ(?:\s*ક્રમાંક)?|ક્રમાંક)\s*[:\-]?", re.I)
 DATE_LABEL = re.compile(r"(?:^|\s)(date[d]?|दिनांक|तारीख|तिथि|તારીખ|દિનાંક|તા\.)\s*[:\-]", re.I)
 NOTICE_WORDS = {"notice", "circular", "corrigendum", "सूचना", "परिपत्र", "સૂચના", "પરિપત્ર", "office order"}
-ROLE = re.compile(r"\b(dean|registrar|controller|head|chairperson|chairman|coordinator|director|convener|incharge|in-charge|officer)\b", re.I)
+ROLE = re.compile(r"\b(dean|registrar|controller|head|chairperson|chairman|coordinator|director|convener|incharge|in-charge|officer|warden)\b", re.I)
 SUBJECT = re.compile(r"^\s*(sub(?:ject)?|विषय|વિષય)\s*[:\-]\s*(.+)$", re.I)
 
 
@@ -92,7 +93,8 @@ def _date_field(pd: N.ParsedDate, raw: str, p: PageData, line, structure: float,
 
 
 def extract_title(p: PageData) -> Extracted:
-    lines = [l for l in p.lines if l.bbox[1] < 0.5 and not in_table(p, l)]
+    lines = [l for l in p.lines if l.bbox[1] < 0.5 and not in_table(p, l)
+             and not find_ref_tokens(l.text) and not DATE_LABEL.search(l.text)]      # never a title
     for i, l in enumerate(lines):
         m = SUBJECT.match(l.text)
         if m:
@@ -103,7 +105,7 @@ def extract_title(p: PageData) -> Extracted:
             h = grp[0].bbox[3] - grp[0].bbox[1]
             for nxt in lines[i + 2:i + 4]:
                 if abs((nxt.bbox[3] - nxt.bbox[1]) - h) < 0.4 * h and nxt.bbox[1] - grp[-1].bbox[3] < 1.2 * h \
-                        and not N.parse_programme(nxt.text):
+                        and not N.parse_programme(nxt.text) and ":" not in nxt.text and not N.find_dates(nxt.text):
                     grp.append(nxt)
                 else:
                     break
@@ -295,7 +297,10 @@ def paragraphs(p: PageData) -> list:
     for l in lines:
         if cur:
             h = cur[-1].bbox[3] - cur[-1].bbox[1]
-            if l.bbox[1] - cur[-1].bbox[3] > 0.9 * h:
+            gap = l.bbox[1] - cur[-1].bbox[3]
+            # widely spaced lines still join when the sentence visibly carries on
+            carries_on = not cur[-1].text.rstrip().endswith((".", "!", "?", "।", ":")) and (l.text[:1].islower() or l.text[:1].isdigit())
+            if gap > (2.0 if carries_on else 0.9) * h:
                 paras.append(cur)
                 cur = []
         cur.append(l)
@@ -330,7 +335,7 @@ def deadlines(pages: list, audience: Audience) -> list:
         for text, bbox, conf in paragraphs(p):
             for s in sentences(text):
                 sl = nfc(s.lower())
-                if not any(c in sl for c in DEADLINE_CUES):
+                if not (any(c in sl for c in DEADLINE_CUES) or S.has_deadline_wording(s)):
                     continue
                 ds = N.find_dates(s)
                 ds = [d for d in ds if d.year is not None]
@@ -365,3 +370,55 @@ def _target_date_index(s: str, ds: list) -> Optional[int]:
         if REF_TOKEN.search(_clean_for_ref(before[-45:])) and i == 0 and len(ds) >= 2:
             return i
     return None
+
+
+def _one(found: list, raw_sentence: str, what: str, native: bool, conf, evidence) -> Extracted:
+    """Exactly one candidate -> that value; none -> missing; several -> unreadable."""
+    if not found:
+        return missing(f"no {what} in the sentence")
+    if len(found) > 1:
+        return unreadable(raw_sentence, f"more than one {what} in the sentence", 0.0, evidence)
+    sc, why = score(native, conf, True, 0.8, 1.0, "read from a sentence, not a table")
+    return present(found[0], found[0], sc, why, evidence)
+
+
+def exams_from_sentences(pages: list, audience: Audience, activity: str, known: list) -> list:
+    """Exam events written as sentences. `known` are table events, which are not repeated."""
+    seen = {(e.date.value, e.course_code.value) for e in known}
+    evs = []
+    for p in pages:
+        for text, bbox, conf in paragraphs(p):
+            for s in sentences(text):
+                if not S.is_exam_sentence(s) or S.has_deadline_wording(s):
+                    continue
+                ds = N.find_dates(s)
+                if not ds:
+                    continue
+                e = ev(p.page_no, bbox, s)
+                nat = _native(p)
+                if len(ds) > 1:
+                    date = unreadable(s, "more than one date in the sentence", 0.0, e)
+                else:
+                    raw = s[ds[0].span[0]:ds[0].span[1]]
+                    if ds[0].year is None:
+                        date = unreadable(raw, "year is not printed, so the date is incomplete", 0.0, e)
+                    else:
+                        sc, why = score(nat, conf, not ds[0].corrected, 0.8, 1.0, "read from a sentence, not a table")
+                        date = present(raw, ds[0].iso, sc, why, e)
+                code = _one(S.course_codes(s), s, "course code", nat, conf, e)
+                if (date.value, code.value) in seen and date.value:
+                    continue
+                times = S.times_in(s, ds)
+                if len(times) == 2:
+                    start, end = (_one([t.hhmm], s, "time", nat, conf, e) for t in times)
+                else:
+                    start = _one([t.hhmm for t in times], s, "start time", nat, conf, e)
+                    end = missing("no end time in the sentence")
+                act = detect_activity(s)
+                evs.append(Event(event_id="", activity=act if act != "OTHER" else activity, course_code=code,
+                                 course_name=missing("course name is not read from sentences"),
+                                 audience=audience.model_copy(deep=True), date=date,
+                                 weekday_printed=missing("not read from sentences"), start=start, end=end,
+                                 venue=_one(S.venues_in(s), s, "venue", nat, conf, e)))
+                seen.add((date.value, code.value))
+    return evs
