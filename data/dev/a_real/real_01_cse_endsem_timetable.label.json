@@ -1,0 +1,273 @@
+{
+  "file": "End_Sem_Examination_Timetable_-ODD_sem_-2026.pdf",
+  "language": "en",
+  "tags": [
+    "real",
+    "scan",
+    "matrix-table",
+    "multi-page",
+    "handwritten-ref"
+  ],
+  "header": {
+    "ref_no": "DoCSE/End Sem Exam/Odd/1530/2026-2027",
+    "issue_date": "2026-11-06",
+    "academic_year": "2026-27",
+    "issuer": "Head, DoCSE",
+    "title": "End Sem Examination Timetable - Odd Semester 2026"
+  },
+  "events": [
+    {
+      "course_code": "CS203",
+      "date": "2026-11-23",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3
+      }
+    },
+    {
+      "course_code": "CS331",
+      "date": "2026-11-23",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 3,
+        "semester": 5
+      }
+    },
+    {
+      "course_code": "CS452",
+      "date": "2026-11-23",
+      "start": "14:30",
+      "end": "17:30",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 4,
+        "semester": 7
+      }
+    },
+    {
+      "course_code": "CS456",
+      "date": "2026-11-23",
+      "start": "14:30",
+      "end": "17:30",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 4,
+        "semester": 7
+      }
+    },
+    {
+      "course_code": "CS201",
+      "date": "2026-11-25",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3
+      }
+    },
+    {
+      "course_code": "MG210",
+      "date": "2026-11-25",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 3,
+        "semester": 5
+      }
+    },
+    {
+      "course_code": "CS431",
+      "date": "2026-11-25",
+      "start": "14:30",
+      "end": "17:30",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 4,
+        "semester": 7
+      }
+    },
+    {
+      "course_code": "CS205",
+      "date": "2026-11-27",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3
+      }
+    },
+    {
+      "course_code": "CS301",
+      "date": "2026-11-27",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 3,
+        "semester": 5
+      }
+    },
+    {
+      "course_code": "CS460",
+      "date": "2026-11-27",
+      "start": "14:30",
+      "end": "17:30",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 4,
+        "semester": 7
+      }
+    },
+    {
+      "course_code": "CS459",
+      "date": "2026-11-27",
+      "start": "14:30",
+      "end": "17:30",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 4,
+        "semester": 7
+      }
+    },
+    {
+      "course_code": "CS207",
+      "date": "2026-11-30",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3
+      }
+    },
+    {
+      "course_code": "CS352",
+      "date": "2026-11-30",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 3,
+        "semester": 5
+      }
+    },
+    {
+      "course_code": "CS357",
+      "date": "2026-11-30",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 3,
+        "semester": 5
+      }
+    },
+    {
+      "course_code": "CS359",
+      "date": "2026-11-30",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 3,
+        "semester": 5
+      }
+    },
+    {
+      "course_code": "CS457",
+      "date": "2026-11-30",
+      "start": "14:30",
+      "end": "17:30",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 4,
+        "semester": 7
+      }
+    },
+    {
+      "course_code": "CS231",
+      "date": "2026-12-02",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3
+      }
+    },
+    {
+      "course_code": "CS363",
+      "date": "2026-12-02",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 3,
+        "semester": 5
+      }
+    },
+    {
+      "course_code": "CS360",
+      "date": "2026-12-02",
+      "start": "14:30",
+      "end": "17:30",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 4,
+        "semester": 7
+      }
+    },
+    {
+      "course_code": "CS451",
+      "date": "2026-12-02",
+      "start": "14:30",
+      "end": "17:30",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 4,
+        "semester": 7
+      }
+    },
+    {
+      "course_code": "CSM02",
+      "date": "2026-12-04",
+      "start": "09:15",
+      "end": "12:15",
+      "venue": null,
+      "audience": {
+        "programme": "BTECH",
+        "year": 3,
+        "semester": 5
+      }
+    }
+  ],
+  "claims": []
+}

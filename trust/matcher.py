@@ -163,8 +163,12 @@ def claim_course(claim: ChangeClaim) -> Optional[str]:
 def match_claim(claim: ChangeClaim, event: Event, event_doc: ExtractionResult) -> MatchResult:
     """Does this change claim point at this held event?  `event_doc` is the document that holds the event.
     A held reference number is required for MATCH; a claim without one can never be anchored."""
-    if claim.event_id and not claim.event_id.startswith("course:") and claim.event_id == event.event_id:
-        return MatchResult(MATCH, ("claim names this event id",))
+    # An explicit event ID identifies one event. Other event IDs are different,
+    # not ambiguous. The "course:" form remains supported for older contracts.
+    if claim.event_id and not claim.event_id.startswith("course:"):
+        if claim.event_id == event.event_id:
+            return MatchResult(MATCH, ("claim names this event id",))
+        return MatchResult(DIFFERENT, ("claim names another event id",))
     tr, dr = norm_ref(claim.target_ref), norm_ref(field_value(event_doc.ref_no))
     code, ecode = claim_course(claim), norm_code(field_value(event.course_code))
     if tr and dr and tr != dr:

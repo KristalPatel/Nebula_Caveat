@@ -1,0 +1,69 @@
+{
+  "file": "dev_a_06_hi_timetable.pdf",
+  "language": "hi",
+  "tags": [
+    "digital",
+    "hi",
+    "native-digits"
+  ],
+  "header": {
+    "ref_no": "SVNIT/EXAM/ODD/106/2025-26",
+    "issue_date": "2026-01-05",
+    "academic_year": "2025-26",
+    "issuer": "डीन (शैक्षणिक)",
+    "title": "अंतिम सेमेस्टर परीक्षा समय सारणी (2025-26)"
+  },
+  "audience": {
+    "programme": "BTECH",
+    "year": 2,
+    "semester": 3
+  },
+  "events": [
+    {
+      "event_id": "CS201-BTECH2",
+      "course_code": "CS201",
+      "course_name": "Data Structures",
+      "date": "2026-02-09",
+      "start": "10:00",
+      "end": "13:00",
+      "venue": "LT-101"
+    },
+    {
+      "event_id": "CS203-BTECH2",
+      "course_code": "CS203",
+      "course_name": "Database Management Systems",
+      "date": "2026-02-11",
+      "start": "10:00",
+      "end": "12:30",
+      "venue": "LT-102"
+    },
+    {
+      "event_id": "MA201-BTECH2",
+      "course_code": "MA201",
+      "course_name": "Probability and Statistics",
+      "date": "2026-02-13",
+      "start": "10:00",
+      "end": "13:00",
+      "venue": "CR-204"
+    },
+    {
+      "event_id": "EC201-BTECH2",
+      "course_code": "EC201",
+      "course_name": "Digital Electronics",
+      "date": "2026-02-16",
+      "start": "10:00",
+      "end": "12:30",
+      "venue": "LT-103"
+    },
+    {
+      "event_id": "HS201-BTECH2",
+      "course_code": "HS201",
+      "course_name": "Economics",
+      "date": "2026-02-18",
+      "start": "10:00",
+      "end": "13:00",
+      "venue": "Main Hall"
+    }
+  ],
+  "claims": []
+}

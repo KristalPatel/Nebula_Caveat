@@ -7,7 +7,7 @@ import json
 import random
 import sys
 from pathlib import Path
-from .make_notice import make
+from .make_notice_legacy import make
 
 COURSES = [("MA", "Engineering Mathematics"), ("PH", "Engineering Physics"), ("CS", "Algorithms"), ("EC", "Signals and Systems"),
            ("ME", "Fluid Mechanics"), ("CE", "Structural Design"), ("CH", "Reaction Engineering"), ("HS", "Professional Ethics"),

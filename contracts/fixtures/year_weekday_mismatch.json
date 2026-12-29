@@ -1,0 +1,629 @@
+{
+  "schema_version": "1.0",
+  "doc_id": "a7ddeab7bd57cb3ee0f7a0ef866a391ba547cdd838613c3317427e2d3d5a4858",
+  "source_name": "dev_a_10_year_defect_en.pdf",
+  "supported": true,
+  "unsupported_reason": null,
+  "language": "en",
+  "script": "Latin",
+  "ref_no": {
+    "raw": "SVNIT/EXAM/ODD/090/2024-25",
+    "value": "SVNIT/EXAM/ODD/090/2024-25",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "read=0.98; matched Ref. No. label",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.0524,
+        0.0928,
+        0.9476,
+        0.1047
+      ],
+      "snippet": "SVNIT/EXAM/ODD/090/2024-25"
+    }
+  },
+  "issue_date": {
+    "raw": "06-01-2025",
+    "value": "2025-01-06",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "read=0.98",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.0524,
+        0.0928,
+        0.9476,
+        0.1047
+      ],
+      "snippet": "06-01-2025"
+    }
+  },
+  "issuer": {
+    "raw": "Dean (Academic)",
+    "value": "Dean (Academic)",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "read=0.98",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.8155,
+        0.3756,
+        0.9476,
+        0.3875
+      ],
+      "snippet": "Dean (Academic)"
+    }
+  },
+  "title": {
+    "raw": "End Semester Examination Time Table (Odd Semester 2024-25)",
+    "value": "End Semester Examination Time Table (Odd Semester 2024-25)",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "read=0.98",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.2029,
+        0.1221,
+        0.7971,
+        0.1364
+      ],
+      "snippet": "End Semester Examination Time Table (Odd Semester 2024-25)"
+    }
+  },
+  "academic_year": {
+    "raw": "2024-25",
+    "value": "2024-25",
+    "state": "present",
+    "confidence": 0.98,
+    "confidence_reason": "read=0.98; from title or ref line",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.2029,
+        0.1221,
+        0.7971,
+        0.1364
+      ],
+      "snippet": "2024-25"
+    }
+  },
+  "events": [
+    {
+      "event_id": "CS201-BTECH2",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "CS201",
+        "value": "CS201",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.4714,
+            0.233,
+            0.5152,
+            0.2437
+          ],
+          "snippet": "CS201"
+        }
+      },
+      "course_name": {
+        "raw": "Data Structures",
+        "value": "Data Structures",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.5857,
+            0.233,
+            0.6962,
+            0.2437
+          ],
+          "snippet": "Data Structures"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3,
+        "branches": [
+          "CSE",
+          "ECE"
+        ]
+      },
+      "date": {
+        "raw": "09-02-2024",
+        "value": "2024-02-09",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.0524,
+            0.233,
+            0.1313,
+            0.2437
+          ],
+          "snippet": "09-02-2024"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Sunday",
+        "value": "Sunday",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1762,
+            0.233,
+            0.2287,
+            0.2437
+          ],
+          "snippet": "Sunday"
+        }
+      },
+      "start": {
+        "raw": "10:00 - 13:00",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2809,
+            0.233,
+            0.371,
+            0.2437
+          ],
+          "snippet": "10:00 - 13:00"
+        }
+      },
+      "end": {
+        "raw": "10:00 - 13:00",
+        "value": "13:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2809,
+            0.233,
+            0.371,
+            0.2437
+          ],
+          "snippet": "10:00 - 13:00"
+        }
+      },
+      "venue": {
+        "raw": "LT-101",
+        "value": "LT-101",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.8238,
+            0.233,
+            0.87,
+            0.2437
+          ],
+          "snippet": "LT-101"
+        }
+      }
+    },
+    {
+      "event_id": "CS203-BTECH2",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "CS203",
+        "value": "CS203",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.4714,
+            0.2566,
+            0.5152,
+            0.2673
+          ],
+          "snippet": "CS203"
+        }
+      },
+      "course_name": {
+        "raw": "Database Management Systems",
+        "value": "Database Management Systems",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.5857,
+            0.2566,
+            0.8145,
+            0.2673
+          ],
+          "snippet": "Database Management Systems"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3,
+        "branches": [
+          "CSE",
+          "ECE"
+        ]
+      },
+      "date": {
+        "raw": "11-02-2024",
+        "value": "2024-02-11",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.0524,
+            0.2566,
+            0.1313,
+            0.2673
+          ],
+          "snippet": "11-02-2024"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Tuesday",
+        "value": "Tuesday",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1762,
+            0.2566,
+            0.2344,
+            0.2673
+          ],
+          "snippet": "Tuesday"
+        }
+      },
+      "start": {
+        "raw": "10:00 - 12:30",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2809,
+            0.2566,
+            0.371,
+            0.2673
+          ],
+          "snippet": "10:00 - 12:30"
+        }
+      },
+      "end": {
+        "raw": "10:00 - 12:30",
+        "value": "12:30",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2809,
+            0.2566,
+            0.371,
+            0.2673
+          ],
+          "snippet": "10:00 - 12:30"
+        }
+      },
+      "venue": {
+        "raw": "LT-102",
+        "value": "LT-102",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.8238,
+            0.2566,
+            0.87,
+            0.2673
+          ],
+          "snippet": "LT-102"
+        }
+      }
+    },
+    {
+      "event_id": "MA201-BTECH2",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "MA201",
+        "value": "MA201",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.4714,
+            0.2802,
+            0.5207,
+            0.2909
+          ],
+          "snippet": "MA201"
+        }
+      },
+      "course_name": {
+        "raw": "Probability and Statistics",
+        "value": "Probability and Statistics",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.5857,
+            0.2802,
+            0.7596,
+            0.2909
+          ],
+          "snippet": "Probability and Statistics"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3,
+        "branches": [
+          "CSE",
+          "ECE"
+        ]
+      },
+      "date": {
+        "raw": "13-02-2024",
+        "value": "2024-02-13",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.0524,
+            0.2802,
+            0.1313,
+            0.2909
+          ],
+          "snippet": "13-02-2024"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Thursday",
+        "value": "Thursday",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1762,
+            0.2802,
+            0.2423,
+            0.2909
+          ],
+          "snippet": "Thursday"
+        }
+      },
+      "start": {
+        "raw": "10:00 - 13:00",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2809,
+            0.2802,
+            0.371,
+            0.2909
+          ],
+          "snippet": "10:00 - 13:00"
+        }
+      },
+      "end": {
+        "raw": "10:00 - 13:00",
+        "value": "13:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2809,
+            0.2802,
+            0.371,
+            0.2909
+          ],
+          "snippet": "10:00 - 13:00"
+        }
+      },
+      "venue": {
+        "raw": "CR-204",
+        "value": "CR-204",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.8238,
+            0.2802,
+            0.8736,
+            0.2909
+          ],
+          "snippet": "CR-204"
+        }
+      }
+    },
+    {
+      "event_id": "EC201-BTECH2",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "EC201",
+        "value": "EC201",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.4714,
+            0.3037,
+            0.5153,
+            0.3144
+          ],
+          "snippet": "EC201"
+        }
+      },
+      "course_name": {
+        "raw": "Digital Electronics",
+        "value": "Digital Electronics",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.5857,
+            0.3037,
+            0.712,
+            0.3144
+          ],
+          "snippet": "Digital Electronics"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": 2,
+        "semester": 3,
+        "branches": [
+          "CSE",
+          "ECE"
+        ]
+      },
+      "date": {
+        "raw": "16-02-2024",
+        "value": "2024-02-16",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.0524,
+            0.3037,
+            0.1313,
+            0.3144
+          ],
+          "snippet": "16-02-2024"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Sunday",
+        "value": "Sunday",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.1762,
+            0.3037,
+            0.2287,
+            0.3144
+          ],
+          "snippet": "Sunday"
+        }
+      },
+      "start": {
+        "raw": "10:00 - 12:30",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2809,
+            0.3037,
+            0.371,
+            0.3144
+          ],
+          "snippet": "10:00 - 12:30"
+        }
+      },
+      "end": {
+        "raw": "10:00 - 12:30",
+        "value": "12:30",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2809,
+            0.3037,
+            0.371,
+            0.3144
+          ],
+          "snippet": "10:00 - 12:30"
+        }
+      },
+      "venue": {
+        "raw": "LT-103",
+        "value": "LT-103",
+        "state": "present",
+        "confidence": 0.98,
+        "confidence_reason": "read=0.98",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.8238,
+            0.3037,
+            0.87,
+            0.3144
+          ],
+          "snippet": "LT-103"
+        }
+      }
+    }
+  ],
+  "claims": [],
+  "quality": {},
+  "engine": "native",
+  "seconds": 0.07,
+  "warnings": []
+}

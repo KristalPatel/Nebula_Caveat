@@ -1,0 +1,35 @@
+{
+  "file": "Notice_Internship_2026.pdf",
+  "language": "en",
+  "tags": [
+    "real",
+    "digital",
+    "deadline",
+    "multi-page",
+    "date-ranges-not-modelled"
+  ],
+  "header": {
+    "ref_no": null,
+    "issue_date": "2026-10-15",
+    "academic_year": "2026-27",
+    "issuer": "HOD, DoME",
+    "title": "NOTICE: Regarding Submission of Internship Form for 8th Semester"
+  },
+  "events": [
+    {
+      "course_code": null,
+      "date": "2026-12-11",
+      "start": null,
+      "end": null,
+      "venue": null
+    },
+    {
+      "course_code": null,
+      "date": "2027-03-16",
+      "start": null,
+      "end": null,
+      "venue": null
+    }
+  ],
+  "claims": []
+}

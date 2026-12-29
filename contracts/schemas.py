@@ -1,12 +1,12 @@
-"""CAVEAT contract v1.0 (frozen 19 Dec). Owner: A (Kristal). Approver: B.
+"""The CAVEAT contract between perception (A) and trust (B). Schema version 1.0.
 
-Perception (A) produces ExtractionResult. Trust (B) consumes it and produces Assessment.
-Change procedure: issue -> both agree -> A edits -> version bump -> fixtures updated
--> both test suites pass -> both approve the PR.
+Change procedure: issue -> both agree -> A edits -> version bump -> fixtures
+updated -> both test suites pass -> both approve the PR.
 """
 from datetime import date
 from enum import Enum
 from typing import Literal, Optional
+
 from pydantic import BaseModel, Field
 
 SCHEMA_VERSION = "1.0"
@@ -20,13 +20,13 @@ class FieldState(str, Enum):
 
 class Evidence(BaseModel):
     page: int
-    bbox: tuple[float, float, float, float]   # x0,y0,x1,y1 as page fractions
-    snippet: str                              # exact text read
+    bbox: tuple[float, float, float, float]  # x0,y0,x1,y1 as page fractions
+    snippet: str  # exact text read
 
 
 class Extracted(BaseModel):
     raw: Optional[str] = None
-    value: Optional[str] = None               # ISO date, HH:MM, clean text
+    value: Optional[str] = None  # ISO date, HH:MM, clean text
     state: FieldState
     confidence: Optional[float] = Field(None, ge=0, le=1)
     confidence_reason: str = ""
@@ -34,15 +34,15 @@ class Extracted(BaseModel):
 
 
 class Audience(BaseModel):
-    programme: Optional[str] = None           # BTECH, MSC, MBA, PHD
+    programme: Optional[str] = None  # BTECH, MSC, MBA, PHD
     year: Optional[int] = None
     semester: Optional[int] = None
-    branches: list[str] = []                  # ["ALL"] if stated; [] unknown
+    branches: list[str] = []  # ["ALL"] if stated; [] unknown
 
 
 class Event(BaseModel):
     event_id: str
-    activity: str                             # END_SEM, MAKEUP, DEADLINE ...
+    activity: str  # END_SEM, MAKEUP, DEADLINE ...
     course_code: Extracted
     course_name: Extracted
     audience: Audience
@@ -67,12 +67,12 @@ class ChangeClaim(BaseModel):
 
 class ExtractionResult(BaseModel):
     schema_version: str = SCHEMA_VERSION
-    doc_id: str                               # SHA-256 of the file
+    doc_id: str  # SHA-256 of the file
     source_name: str
     supported: bool
     unsupported_reason: Optional[str] = None
-    language: Optional[str] = None            # en, hi, gu (new in v2)
-    script: Optional[str] = None              # Latin, Devanagari, Gujarati (new in v2)
+    language: Optional[str] = None  # en, hi, gu (new in v2)
+    script: Optional[str] = None  # Latin, Devanagari, Gujarati (new in v2)
     ref_no: Extracted
     issue_date: Extracted
     issuer: Extracted
@@ -81,7 +81,7 @@ class ExtractionResult(BaseModel):
     events: list[Event] = []
     claims: list[ChangeClaim] = []
     quality: dict[str, float] = {}
-    engine: str                               # native | tesseract | paddle
+    engine: str  # native | tesseract | paddle
     seconds: float
     warnings: list[str] = []
 

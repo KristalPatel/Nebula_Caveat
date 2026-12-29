@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from .make_notice import make
+from .make_notice_legacy import make
 
 REF_A01 = "SVNIT/Acad/EndSem/214/2026-27"
 

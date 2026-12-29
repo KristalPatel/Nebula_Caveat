@@ -8,23 +8,40 @@ from contracts.schemas import ExtractionResult, Event, Audience
 from contracts.helpers import missing, present, unreadable
 from .intake import intake
 from .common import group_lines, Word
-from . import normalize as N, text_layer as TL, ocr as OCR, fields as F
+from . import normalize_legacy as N, text_layer as TL, ocr_legacy as OCR, baseline_compat as F
+
+
+def _legacy_ocr_words(image, page_no: int) -> list:
+    """Use the original Week 1 OCR engine and legacy Word representation."""
+    return OCR.ocr_image(image, "eng+hin+guj", 6, True)
 
 
 def _read_lines(path: str, kind: str) -> list:
+    from .pipeline import _load_image, _native_words, _render_pdf_page
+
     lines = []
     if kind == "pdf":
         import pdfplumber
+
         with pdfplumber.open(path) as pdf:
-            for pg in pdf.pages:
-                wd = TL.page_words(pg)
-                if not TL.is_usable(wd):
-                    from .pipeline import _render_pdf_page
-                    wd = OCR.ocr_image(_render_pdf_page(path, pdf.pages.index(pg)), "eng+hin+guj", 6, True)
-                lines += group_lines(wd)
+            for page_no, pg in enumerate(pdf.pages, 1):
+                text = pg.extract_text() or ""
+
+                if TL.has_usable_text(text):
+                    modern_words = _native_words(pg)
+                    words = [
+                        Word(w.text, (w.x0, w.y0, w.x1, w.y1), w.conf)
+                        for w in modern_words
+                    ]
+                else:
+                    image = _render_pdf_page(Path(path), page_no - 1, scale=250 / 72)
+                    words = _legacy_ocr_words(image, page_no)
+
+                lines.extend(group_lines(words))
     else:
-        from .pipeline import _read_image
-        lines = group_lines(OCR.ocr_image(_read_image(path), "eng+hin+guj", 6, True))
+        image = _load_image(Path(path))
+        lines = group_lines(_legacy_ocr_words(image, 1))
+
     return lines
 
 

@@ -1,0 +1,43 @@
+{
+  "file": "dev_a_11_deadline_en.pdf",
+  "language": "en",
+  "tags": [
+    "digital",
+    "en",
+    "deadline"
+  ],
+  "header": {
+    "ref_no": "SVNIT/ACAD/ODD/111/2025-26",
+    "issue_date": "2026-01-12",
+    "academic_year": "2025-26",
+    "issuer": "Dean (Academic)",
+    "title": "Notice: Extension of Last Date for Fee Payment"
+  },
+  "audience": {
+    "programme": "BTECH",
+    "year": 2,
+    "semester": 3
+  },
+  "events": [
+    {
+      "event_id": null,
+      "course_code": null,
+      "course_name": null,
+      "date": "2026-01-31",
+      "start": null,
+      "end": null,
+      "venue": null
+    }
+  ],
+  "claims": [
+    {
+      "kind": "EXTENDS",
+      "target_ref": null,
+      "target_date": null,
+      "field": "date",
+      "old_value": "2026-01-20",
+      "new_value": "2026-01-31",
+      "event_id": null
+    }
+  ]
+}

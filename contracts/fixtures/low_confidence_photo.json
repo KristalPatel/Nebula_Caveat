@@ -1,0 +1,504 @@
+{
+  "schema_version": "1.0",
+  "doc_id": "991275e7d96996f9aadff910316107836f03ae03b167b6c615e6a83efff3ea97",
+  "source_name": "dev_a_05_photo_en.jpg",
+  "supported": true,
+  "unsupported_reason": null,
+  "language": "en",
+  "script": "Latin",
+  "ref_no": {
+    "raw": "SVNIT/EXAM/ODD/105/2025-26",
+    "value": "SVNIT/EXAM/ODD/105/2025-26",
+    "state": "present",
+    "confidence": 0.928,
+    "confidence_reason": "read=0.93; matched Ref. No. label",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.053,
+        0.0916,
+        0.947,
+        0.1022
+      ],
+      "snippet": "SVNIT/EXAM/ODD/105/2025-26"
+    }
+  },
+  "issue_date": {
+    "raw": "05-01-2026",
+    "value": "2026-01-05",
+    "state": "present",
+    "confidence": 0.928,
+    "confidence_reason": "read=0.93",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.053,
+        0.0916,
+        0.947,
+        0.1022
+      ],
+      "snippet": "05-01-2026"
+    }
+  },
+  "issuer": {
+    "raw": "Dean (Academic)",
+    "value": "Dean (Academic)",
+    "state": "present",
+    "confidence": 0.96,
+    "confidence_reason": "read=0.96",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.8155,
+        0.3985,
+        0.9475,
+        0.4098
+      ],
+      "snippet": "Dean (Academic)"
+    }
+  },
+  "title": {
+    "raw": "End Semester Examination Time Table (Odd Semester 2025-26)",
+    "value": "End Semester Examination Time Table (Odd Semester 2025-26)",
+    "state": "present",
+    "confidence": 0.959,
+    "confidence_reason": "read=0.96",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.204,
+        0.1209,
+        0.7965,
+        0.1347
+      ],
+      "snippet": "End Semester Examination Time Table (Odd Semester 2025-26)"
+    }
+  },
+  "academic_year": {
+    "raw": "2025-26",
+    "value": "2025-26",
+    "state": "present",
+    "confidence": 0.959,
+    "confidence_reason": "read=0.96; from title or ref line",
+    "evidence": {
+      "page": 1,
+      "bbox": [
+        0.204,
+        0.1209,
+        0.7965,
+        0.1347
+      ],
+      "snippet": "2025-26"
+    }
+  },
+  "events": [
+    {
+      "event_id": "CS203-BTECH",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "CS203",
+        "value": "CS203",
+        "state": "present",
+        "confidence": 0.59,
+        "confidence_reason": "read=0.59",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.4695,
+            0.2542,
+            0.515,
+            0.2687
+          ],
+          "snippet": "CS203"
+        }
+      },
+      "course_name": {
+        "raw": "Dat2hs<e Management Systems",
+        "value": "Dat2hs<e Management Systems",
+        "state": "present",
+        "confidence": 0.763,
+        "confidence_reason": "read=0.76",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.586,
+            0.2557,
+            0.814,
+            0.267
+          ],
+          "snippet": "Dat2hs<e Management Systems"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": null,
+        "semester": null,
+        "branches": [
+          "CSE",
+          "ECE"
+        ]
+      },
+      "date": {
+        "raw": "11-02-2026",
+        "value": "2026-02-11",
+        "state": "present",
+        "confidence": 0.95,
+        "confidence_reason": "read=0.95",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.0535,
+            0.2542,
+            0.1335,
+            0.2687
+          ],
+          "snippet": "11-02-2026"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Wednesday",
+        "value": "Wednesday",
+        "state": "present",
+        "confidence": 0.88,
+        "confidence_reason": "read=0.88",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.176,
+            0.2557,
+            0.2585,
+            0.267
+          ],
+          "snippet": "Wednesday"
+        }
+      },
+      "start": {
+        "raw": "10:00- 12:30",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.595,
+        "confidence_reason": "read=0.59",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2825,
+            0.2557,
+            0.371,
+            0.2649
+          ],
+          "snippet": "10:00- 12:30"
+        }
+      },
+      "end": {
+        "raw": "10:00- 12:30",
+        "value": "12:30",
+        "state": "present",
+        "confidence": 0.595,
+        "confidence_reason": "read=0.59",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2825,
+            0.2557,
+            0.371,
+            0.2649
+          ],
+          "snippet": "10:00- 12:30"
+        }
+      },
+      "venue": {
+        "raw": "LT-102",
+        "value": "LT-102",
+        "state": "present",
+        "confidence": 0.89,
+        "confidence_reason": "read=0.89",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.824,
+            0.2557,
+            0.869,
+            0.2645
+          ],
+          "snippet": "LT-102"
+        }
+      }
+    },
+    {
+      "event_id": "MA201-BTECH",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "MA201",
+        "value": "MA201",
+        "state": "present",
+        "confidence": 0.91,
+        "confidence_reason": "read=0.91",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.4695,
+            0.2779,
+            0.518,
+            0.2921
+          ],
+          "snippet": "MA201"
+        }
+      },
+      "course_name": {
+        "raw": "Probability and Statistics",
+        "value": "Probability and Statistics",
+        "state": "present",
+        "confidence": 0.957,
+        "confidence_reason": "read=0.96",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.586,
+            0.2793,
+            0.759,
+            0.2907
+          ],
+          "snippet": "Probability and Statistics"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": null,
+        "semester": null,
+        "branches": [
+          "CSE",
+          "ECE"
+        ]
+      },
+      "date": {
+        "raw": "13-02-2026",
+        "value": "2026-02-13",
+        "state": "present",
+        "confidence": 0.78,
+        "confidence_reason": "read=0.78",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.0535,
+            0.2779,
+            0.1315,
+            0.2921
+          ],
+          "snippet": "13-02-2026"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Friday",
+        "value": "Friday",
+        "state": "present",
+        "confidence": 0.95,
+        "confidence_reason": "read=0.95",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.177,
+            0.2779,
+            0.22,
+            0.2921
+          ],
+          "snippet": "Friday"
+        }
+      },
+      "start": {
+        "raw": "10:00 ~ 13:00",
+        "value": null,
+        "state": "unreadable",
+        "confidence": 0.3,
+        "confidence_reason": "read=0.74, format check failed (x0.5); not a time range",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2825,
+            0.2793,
+            0.371,
+            0.2885
+          ],
+          "snippet": "10:00 ~ 13:00"
+        }
+      },
+      "end": {
+        "raw": "10:00 ~ 13:00",
+        "value": null,
+        "state": "unreadable",
+        "confidence": 0.3,
+        "confidence_reason": "read=0.74, format check failed (x0.5); not a time range",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.2825,
+            0.2793,
+            0.371,
+            0.2885
+          ],
+          "snippet": "10:00 ~ 13:00"
+        }
+      },
+      "venue": {
+        "raw": "CR-204",
+        "value": "CR-204",
+        "state": "present",
+        "confidence": 0.92,
+        "confidence_reason": "read=0.92",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.8235,
+            0.2793,
+            0.873,
+            0.2885
+          ],
+          "snippet": "CR-204"
+        }
+      }
+    },
+    {
+      "event_id": "HS201-BTECH",
+      "activity": "END_SEM",
+      "course_code": {
+        "raw": "HS201",
+        "value": "HS201",
+        "state": "present",
+        "confidence": 0.49,
+        "confidence_reason": "read=0.49",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.4695,
+            0.3253,
+            0.5145,
+            0.3395
+          ],
+          "snippet": "HS201"
+        }
+      },
+      "course_name": {
+        "raw": "Economics",
+        "value": "Economics",
+        "state": "present",
+        "confidence": 0.94,
+        "confidence_reason": "read=0.94",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.586,
+            0.3253,
+            0.6625,
+            0.3395
+          ],
+          "snippet": "Economics"
+        }
+      },
+      "audience": {
+        "programme": "BTECH",
+        "year": null,
+        "semester": null,
+        "branches": [
+          "CSE",
+          "ECE"
+        ]
+      },
+      "date": {
+        "raw": "18-02-2026",
+        "value": "2026-02-18",
+        "state": "present",
+        "confidence": 0.94,
+        "confidence_reason": "read=0.94",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.0535,
+            0.3253,
+            0.1315,
+            0.3395
+          ],
+          "snippet": "18-02-2026"
+        }
+      },
+      "weekday_printed": {
+        "raw": "Wednesday",
+        "value": "Wednesday",
+        "state": "present",
+        "confidence": 0.53,
+        "confidence_reason": "read=0.53",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.176,
+            0.3264,
+            0.259,
+            0.3377
+          ],
+          "snippet": "Wednesday"
+        }
+      },
+      "start": {
+        "raw": "10:00 - 13:00",
+        "value": "10:00",
+        "state": "present",
+        "confidence": 0.877,
+        "confidence_reason": "read=0.88",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.282,
+            0.3264,
+            0.371,
+            0.3356
+          ],
+          "snippet": "10:00 - 13:00"
+        }
+      },
+      "end": {
+        "raw": "10:00 - 13:00",
+        "value": "13:00",
+        "state": "present",
+        "confidence": 0.877,
+        "confidence_reason": "read=0.88",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.282,
+            0.3264,
+            0.371,
+            0.3356
+          ],
+          "snippet": "10:00 - 13:00"
+        }
+      },
+      "venue": {
+        "raw": "Main Hail",
+        "value": "Main Hail",
+        "state": "present",
+        "confidence": 0.92,
+        "confidence_reason": "read=0.92",
+        "evidence": {
+          "page": 1,
+          "bbox": [
+            0.824,
+            0.3264,
+            0.89,
+            0.3356
+          ],
+          "snippet": "Main Hail"
+        }
+      }
+    }
+  ],
+  "claims": [],
+  "quality": {
+    "blur": 101.3,
+    "skew_deg": -4.0,
+    "contrast": 113.0,
+    "pages_ocr": 1.0
+  },
+  "engine": "tesseract",
+  "seconds": 2.07,
+  "warnings": [
+    "preprocessing applied: flatten, deskew, remove_lines, upscale"
+  ]
+}

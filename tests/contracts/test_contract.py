@@ -7,8 +7,16 @@ FIX = Path(__file__).resolve().parents[2] / "contracts" / "fixtures"
 FILES = sorted(FIX.glob("*.json"))
 
 
-def test_six_fixtures_exist():
-    assert len(FILES) == 6
+def test_original_six_fixtures_exist():
+    expected = {
+        "f1_clean_timetable.json",
+        "f2_explicit_corrigendum.json",
+        "f3_no_reference_venue_change.json",
+        "f4_weekday_mismatch.json",
+        "f5_other_branch_similar_title.json",
+        "f6_unsupported.json",
+    }
+    assert expected <= {f.name for f in FILES}
 
 
 @pytest.mark.parametrize("f", FILES, ids=lambda p: p.stem)

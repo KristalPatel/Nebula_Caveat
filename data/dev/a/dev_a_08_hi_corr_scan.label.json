@@ -1,0 +1,33 @@
+{
+  "file": "dev_a_08_hi_corr_scan.pdf",
+  "language": "hi",
+  "tags": [
+    "scan",
+    "hi",
+    "change"
+  ],
+  "header": {
+    "ref_no": "SVNIT/EXAM/ODD/110/2025-26",
+    "issue_date": "2026-01-22",
+    "academic_year": "2025-26",
+    "issuer": "डीन (शैक्षणिक)",
+    "title": "परीक्षा समय सारणी शुद्धिपत्र"
+  },
+  "audience": {
+    "programme": "BTECH",
+    "year": 2,
+    "semester": 3
+  },
+  "events": [],
+  "claims": [
+    {
+      "kind": "CORRECTS",
+      "target_ref": "SVNIT/EXAM/ODD/106/2025-26",
+      "target_date": "2026-01-05",
+      "field": "date",
+      "old_value": "2026-02-13",
+      "new_value": "2026-02-17",
+      "event_id": "CS203-BTECH2"
+    }
+  ]
+}
