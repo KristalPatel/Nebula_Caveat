@@ -1,0 +1,36 @@
+{
+  "case_id": "DEV-A-27",
+  "group_id": "dev-a-27",
+  "author": "A",
+  "documents": [
+    "A20.pdf"
+  ],
+  "fields": {
+    "A20.pdf": []
+  },
+  "header": {},
+  "audience": {},
+  "claims": [],
+  "relations": [],
+  "tags": [
+    "fee",
+    "missing_value"
+  ],
+  "verified_by_human": true,
+  "note": "Fictional sample from datagen/make_a6.py; a human must verify by eye before use.",
+  "per_doc": {
+    "A20.pdf": {
+      "values": {
+        "tuition_fee": "8000",
+        "lab_fee": "1000",
+        "library_fee": "1000"
+      },
+      "header": {
+        "ref_no": "SVNIT/Hostel/73/2026-27",
+        "issue_date": "2026-11-10"
+      }
+    }
+  },
+  "verified_by": "YourName",
+  "verified_on": "2026-12-30"
+}

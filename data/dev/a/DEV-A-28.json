@@ -1,0 +1,51 @@
+{
+  "case_id": "DEV-A-28",
+  "group_id": "dev-a-28",
+  "author": "A",
+  "documents": [
+    "A21.pdf",
+    "A22.pdf"
+  ],
+  "fields": {
+    "A21.pdf": [],
+    "A22.pdf": []
+  },
+  "header": {},
+  "audience": {},
+  "claims": [],
+  "relations": [],
+  "tags": [
+    "fee",
+    "conflict_amount"
+  ],
+  "verified_by_human": true,
+  "note": "Fictional sample from datagen/make_a6.py; a human must verify by eye before use.",
+  "per_doc": {
+    "A21.pdf": {
+      "values": {
+        "tuition_fee": "8000",
+        "lab_fee": "1000",
+        "library_fee": "1000",
+        "total": "10000"
+      },
+      "header": {
+        "ref_no": "SVNIT/Hostel/74/2026-27",
+        "issue_date": "2026-11-10"
+      }
+    },
+    "A22.pdf": {
+      "values": {
+        "tuition_fee": "9000",
+        "lab_fee": "1000",
+        "library_fee": "1000",
+        "total": "11000"
+      },
+      "header": {
+        "ref_no": "SVNIT/Hostel/74/2026-27",
+        "issue_date": "2026-11-10"
+      }
+    }
+  },
+  "verified_by": "YourName",
+  "verified_on": "2026-12-30"
+}

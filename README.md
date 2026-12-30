@@ -36,6 +36,12 @@ Options: `--db PATH` (or env `CAVEAT_DB`), `--json`, `--policy policy.yaml`, `--
 2 = a problem you can fix (the message says what). The same file twice changes nothing. Decisions are REJECT (not a notice,
 unreadable), REVIEW (anything unresolved) or AUTO_ACCEPT; reason codes are in `docs/trust.md`.
 
+## Week 2 report and screen
+
+```bash
+streamlit run app/week2.py   # several files at once: validation, confidence, conflicts, evidence, JSON
+```
+
 ## Screen
 
 ```bash
