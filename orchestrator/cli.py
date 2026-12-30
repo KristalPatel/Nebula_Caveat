@@ -115,6 +115,10 @@ def _cmd_show(args) -> int:
         print(f"  unsupported: {ex.get('unsupported_reason')}")
     for e in ex["events"]:
         print(f"  event {e['event_id']}  {val(e['course_code'])}  {val(e['date'])} {val(e['start'])}-{val(e['end'])}  {val(e['venue'])}")
+    if ex.get("doc_type"):
+        print(f"  type      {ex['doc_type']}")
+    for f in ex.get("fields", []):
+        print(f"  field {f['name']}  {val(f)}  confidence {f.get('confidence') if f.get('value') else '-'}")
     for c in ex["claims"]:
         print(f"  claim {c['claim_id']}  {c['kind']}  {c.get('field') or '-'}: {c.get('old_value')} -> {c.get('new_value')}  (target {c.get('target_ref') or 'none cited'})")
     stored = info["stored_assessment"] or {}

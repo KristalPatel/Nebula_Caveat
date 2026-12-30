@@ -8,7 +8,7 @@ unresolved, ambiguous, contested, unreadable or low-confidence goes to REVIEW; n
 Reason strings look like "CODE: explanation". Codes:
 
 REJECT   SCHEMA_INVALID, UNSUPPORTED_DOCUMENT, NO_CONTENT
-REVIEW   CRITICAL_RULE_FAILED, FIELD_MISSING, FIELD_UNREADABLE, LOW_CONFIDENCE, AMBIGUOUS_EVENT_MATCH,
+REVIEW   TYPE_NEEDS_REVIEW, CRITICAL_RULE_FAILED, FIELD_MISSING, FIELD_UNREADABLE, LOW_CONFIDENCE, AMBIGUOUS_EVENT_MATCH,
          IDENTITY_CONFLICT, AMBIGUOUS_CLAIM_TARGET, ORPHAN_CLAIM, UNRESOLVED_CLAIM, CONTESTED, ISSUER_MISSING,
          ISSUER_UNKNOWN
 ACCEPT   ALL_CHECKS_PASSED
@@ -34,6 +34,8 @@ from trust.rules import run_rules
 REJECT_CODES = ("SCHEMA_INVALID", "UNSUPPORTED_DOCUMENT", "NO_CONTENT")
 NO_VENUE_OR_TIME = {"DEADLINE"}                 # a deadline is a date, not a sitting
 DEADLINE_FIELDS = ("audience", "date")
+# Only academic schedules (and results with no type, as before contract 1.1) can be accepted without a person.
+AUTO_TYPES = {None, "academic_schedule"}
 
 
 def reason_code(reason: str) -> str:
@@ -63,6 +65,14 @@ def _field_reasons(result: ExtractionResult, policy: Policy) -> list[str]:
             elif f.confidence is None or f.confidence < policy.confidence_threshold:
                 got = "unknown" if f.confidence is None else f"{f.confidence:.2f}"
                 out.append(f"LOW_CONFIDENCE: {e.event_id} {name} confidence {got} is below {policy.confidence_threshold:.2f}")
+    for f in result.fields:
+        if f.state.value == "unreadable":
+            out.append(f"FIELD_UNREADABLE: {f.name} could not be read")
+        elif f.state.value != "present" or not f.value:
+            out.append(f"FIELD_MISSING: {f.name} was not found")
+        elif f.confidence is None or f.confidence < policy.confidence_threshold:
+            got = "unknown" if f.confidence is None else f"{f.confidence:.2f}"
+            out.append(f"LOW_CONFIDENCE: {f.name} confidence {got} is below {policy.confidence_threshold:.2f}")
     return out
 
 
@@ -106,7 +116,7 @@ def assess_with_context(result: ExtractionResult | dict, others: Sequence[Extrac
     if not res.supported:
         return Assessment(doc_id=res.doc_id, decision="REJECT", rules=rules, matches=[], certificates=[], conflicts=[],
                           reasons=[f"UNSUPPORTED_DOCUMENT: {res.unsupported_reason or 'document type not supported'}"])
-    if not res.events and not res.claims:
+    if not res.events and not res.claims and not res.fields and res.doc_type in AUTO_TYPES:
         return Assessment(doc_id=res.doc_id, decision="REJECT", rules=rules, matches=[], certificates=[], conflicts=[],
                           reasons=["NO_CONTENT: no events and no change claims were found in this notice"])
 
@@ -125,6 +135,8 @@ def assess_with_context(result: ExtractionResult | dict, others: Sequence[Extrac
         else:
             notes.append(f"WARNING_RULE_FAILED: {r.rule_id}{where}: {r.message}")
     review += _field_reasons(res, policy)
+    if res.doc_type not in AUTO_TYPES:
+        review.append(f"TYPE_NEEDS_REVIEW: {res.doc_type} documents are always checked by a person")
 
     issuer = field_value(res.issuer)
     if not issuer:
@@ -154,9 +166,10 @@ def assess_with_context(result: ExtractionResult | dict, others: Sequence[Extrac
             review.append(f"IDENTITY_CONFLICT: {sid} groups events that do not all match each other")
         for fname, resolution in sorted(subj.fields.items()):
             if resolution.state == CONTESTED:
-                review.append(f"CONTESTED: {sid} {fname} has competing values {', '.join(resolution.live)}")
-                conflicts.append({"subject": sid, "field": fname, "live": list(resolution.live),
-                                  "notes": list(resolution.notes)})
+                conflict = _conflict(subj, fname, resolution, [*others, res])
+                shown = " vs ".join(_describe(v) for v in conflict["values"]) or ", ".join(resolution.live)
+                review.append(f"CONTESTED: {conflict['subject']} {fname} has competing values: {shown}")
+                conflicts.append(conflict)
 
     if review:
         decision, reasons = "REVIEW", sorted(set(review)) + sorted(set(notes))
@@ -165,6 +178,37 @@ def assess_with_context(result: ExtractionResult | dict, others: Sequence[Extrac
         reasons = ["ALL_CHECKS_PASSED: every rule, field, match and ledger check passed"] + sorted(set(notes))
     return Assessment(doc_id=res.doc_id, decision=decision, reasons=reasons, rules=rules,
                       matches=_matches(res, ledger), certificates=[], conflicts=conflicts)
+
+
+def _conflict(subj, fname: str, resolution, docs) -> dict:
+    """Every competing value with the notice and text it came from (contract Conflict, plus the ledger ids)."""
+    found = {}
+    for d in docs:
+        for e in d.events:
+            f = getattr(e, fname)
+            found[e.event_id] = (d, f.value, f.evidence, field_value(e.course_code))
+        for c in d.claims:
+            value = "cancelled" if c.kind == "CANCELS" else c.new_value
+            found[c.claim_id] = (d, value, c.evidence, None)
+    values, code = [], None
+    for i in resolution.live:
+        if i not in found:
+            continue
+        d, value, evidence, course = found[i]
+        code = code or course
+        values.append({"value": value, "doc_id": d.doc_id, "source_name": d.source_name,
+                       "evidence": evidence.model_dump() if evidence else None})
+    one_doc = len({v["doc_id"] for v in values}) == 1
+    return {"subject": code or subj.subject_id, "field": fname,
+            "kind": "within_document" if one_doc else "cross_document", "values": values,
+            "explanation": "; ".join(resolution.notes) or "Different values are stated and none is shown to replace the other.",
+            "subject_id": subj.subject_id, "live": list(resolution.live), "notes": list(resolution.notes)}
+
+
+def _describe(v: dict) -> str:
+    e = v["evidence"]
+    where = f", page {e['page']}: \"{e['snippet']}\"" if e else ""
+    return f"{v['value']} ({v['source_name']}{where})"
 
 
 def _matches(res: ExtractionResult, ledger: Ledger) -> list[dict]:
