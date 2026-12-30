@@ -1,6 +1,7 @@
 """Validation rules R01-R14. They never read OCR confidence."""
 import re
 from datetime import date, time
+from decimal import Decimal, InvalidOperation
 from typing import Optional, Sequence
 
 from pydantic import ValidationError
@@ -8,7 +9,7 @@ from pydantic import ValidationError
 from contracts.schemas import ChangeClaim, Event, ExtractionResult, RuleResult
 from trust.matcher import audience_relation
 
-CRITICAL = {"R01", "R02", "R03", "R04", "R06", "R10", "R12", "R14"}
+CRITICAL = {"R01", "R02", "R03", "R04", "R06", "R10", "R12", "R14", "R15", "R16"}
 CHANGE_KINDS_NEEDING_VALUE = {"CORRECTS", "SUPERSEDES", "EXTENDS"}
 COURSE_CODE = re.compile(r"^[A-Z]{2,4}\d{3}[A-Z]?$")
 REF_NO = re.compile(r"^[\w().&\- ]+(/[\w().&\- ]+)+$")
@@ -284,6 +285,71 @@ def r14_same_reference(result: ExtractionResult, others: Sequence[ExtractionResu
     return _result("R14", "pass", "Same reference number, same content", result.ref_no)
 
 
+SUM_TYPES = {"fee", "receipt"}
+ROUNDING = Decimal("1")                                   # one currency unit of rounding is allowed
+ITEM_AMOUNT = re.compile(r"^item_\d+_amount$")
+FEE_METADATA = re.compile(
+    r"^(?:student|invoice|bill|receipt|reference|ref|account|roll|phone|mobile|email|"
+    r"payer|customer|transaction|order|due|issue|apply|semester|academic_year|year|"
+    r"id|no|number|date|time|code|name|qty|quantity|count|total|subtotal|"
+    r"discount|cash|change|paid)(?:_|$)",
+    re.I,
+)
+NOT_A_CHARGE = re.compile(r"fine|penalty|late|विलंब|દંડ|દંડ")
+
+
+def _amount(f):
+    try:
+        return Decimal(_value(f)) if _value(f) else None
+    except InvalidOperation:
+        return None
+
+
+def _compare(rule_id, label, parts, printed):
+    """parts: amounts that should add up to the `printed` field. Anything unreadable means not_run."""
+    amounts, target = [_amount(f) for f in parts], _amount(printed) if printed else None
+    if not parts or target is None or any(a is None for a in amounts):
+        return _result(rule_id, "not_run", f"{label}: an amount is missing or unreadable", printed)
+    got = sum(amounts)
+    ok = abs(got - target) <= ROUNDING
+    return _result(rule_id, "pass" if ok else "fail",
+                   f"{label} add to {got}; printed {printed.name} is {target}", printed)
+
+
+def sum_rules(result: ExtractionResult) -> list[RuleResult]:
+    """R15 the total matches its parts. R16 (receipts) the items match the subtotal."""
+    if result.doc_type not in SUM_TYPES:
+        return []
+    named: dict = {}
+    for f in result.fields:
+        named.setdefault(f.name, []).append(f)
+    totals = named.get("total", [])
+    total = totals[0] if len(totals) == 1 else None
+    if result.doc_type == "fee":
+        charges = [
+            f for f in result.fields
+            if f.name != "total"
+            and not FEE_METADATA.match(f.name)
+            and not NOT_A_CHARGE.search(f.name)
+        ]
+        return [_compare("R15", "Charges (fines not counted)", charges, total)]
+    items = [f for f in result.fields if ITEM_AMOUNT.match(f.name)]
+    subtotal = named.get("subtotal", [None])[0]
+    base = [subtotal] if subtotal else items
+    extra = named.get("tax", []) + named.get("service_charge", [])
+    off = [_amount(f) for f in named.get("discount", [])]
+    if total is None or not base or any(a is None for a in off + [_amount(f) for f in base + extra]) or _amount(total) is None:
+        first = _result("R15", "not_run", "Receipt total: an amount is missing or unreadable", total)
+    else:
+        got = sum(_amount(f) for f in base + extra) - sum(abs(a) for a in off)
+        ok = abs(got - _amount(total)) <= ROUNDING
+        first = _result("R15", "pass" if ok else "fail",
+                        f"Subtotal plus tax and service, less discount, is {got}; printed total is {_amount(total)}", total)
+    second = (_compare("R16", "Items", items, subtotal) if subtotal
+              else _result("R16", "not_run", "No subtotal printed", total))
+    return [first, second]
+
+
 def _coerce(data):
     if isinstance(data, ExtractionResult):
         return data
@@ -308,6 +374,7 @@ def run_rules(data: ExtractionResult | dict, others: Optional[Sequence[Extractio
         out += [r02_date_exists(e), r03_weekday(e), r04_year(e, result),
                 r05_not_before_issue(e, result), r06_times(e), r07_course_code(e), r09_venue(e),
                 r10_audience_clash(e, result.events), r11_venue_clash(e, result.events)]
+    out += sum_rules(result)
     for c in result.claims:
         out += [r12_claim_target(c), r13_value_changes(c)]
     out.append(r14_same_reference(result, held) if result.supported

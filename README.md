@@ -3,10 +3,12 @@
 Tells you what is true now across official notices, proves why, and says when it cannot know.
 
 ```
-file -> perception (A) -> validation R01-R14 -> matching -> ledger -> assessment -> store
+file -> perception (A) -> validation R01-R16 -> matching -> ledger -> assessment -> store
 ```
 
-Status: P2 (first pipeline). Certificates (C1-C7), human review and the Streamlit app are P3.
+Reads PDF, PNG, JPG, DOCX, TXT and pasted text (contract 1.1).
+
+Not built yet: certificates (C1-C7), a review queue screen, accept/reject of suggestions, and a single combined output.
 
 ## Setup (Python 3.11 or newer)
 
@@ -34,6 +36,21 @@ Options: `--db PATH` (or env `CAVEAT_DB`), `--json`, `--policy policy.yaml`, `--
 2 = a problem you can fix (the message says what). The same file twice changes nothing. Decisions are REJECT (not a notice,
 unreadable), REVIEW (anything unresolved) or AUTO_ACCEPT; reason codes are in `docs/trust.md`.
 
+## Screen
+
+```bash
+streamlit run app/pages/document.py      # upload or paste; shows values, confidence and source text
+```
+
+It reads one file and stores nothing, so conflicts between documents appear only in the command-line tool.
+
+## Rules and confidence
+
+Rules R01-R14 are described in `docs/trust.md`, with R15 and R16 (totals). Rules never read confidence, so a wrong total
+fails even when every value is read clearly. Confidence = source (0.98 for native text, else OCR word confidence)
+x format x table structure x agreement between two readings; see `perception/confidence.py`. Values below 0.85 go to
+review. A high score is not proof. Test results: `docs/confidence_results_A.md`.
+
 ## Measure
 
 ```bash
@@ -49,7 +66,7 @@ wrong values both count as errors. `bench/quick_eval_a.py` is A's stand-in Week 
 
 | Folder | Owner | Holds |
 |---|---|---|
-| `contracts/`, `perception/`, `datagen/`, `redteam/` | A | schema v1.0 (frozen), extraction, fictional notice generator |
+| `contracts/`, `perception/`, `datagen/`, `redteam/` | A | schema v1.1, extraction, fictional notice generator |
 | `trust/`, `store/`, `orchestrator/`, `bench/`, `app/` | B | rules, matcher, ledger, assessment, SQLite store, CLI, evaluation |
 | `tests/` | both | `perception`, `contracts` (A); `trust`, `e2e` (B) |
 

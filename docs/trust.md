@@ -65,12 +65,17 @@ Reasons are `"CODE: explanation"`.
 | Decision | Codes |
 |---|---|
 | REJECT | SCHEMA_INVALID, UNSUPPORTED_DOCUMENT, NO_CONTENT |
-| REVIEW | CRITICAL_RULE_FAILED, FIELD_MISSING, FIELD_UNREADABLE, LOW_CONFIDENCE, AMBIGUOUS_EVENT_MATCH, IDENTITY_CONFLICT, AMBIGUOUS_CLAIM_TARGET, ORPHAN_CLAIM, UNRESOLVED_CLAIM, CONTESTED, ISSUER_MISSING, ISSUER_UNKNOWN |
+| REVIEW | TYPE_NEEDS_REVIEW, CRITICAL_RULE_FAILED, FIELD_MISSING, FIELD_UNREADABLE, LOW_CONFIDENCE, AMBIGUOUS_EVENT_MATCH, IDENTITY_CONFLICT, AMBIGUOUS_CLAIM_TARGET, ORPHAN_CLAIM, UNRESOLVED_CLAIM, CONTESTED, ISSUER_MISSING, ISSUER_UNKNOWN |
 | AUTO_ACCEPT | ALL_CHECKS_PASSED (nothing above) |
 | note only | WARNING_RULE_FAILED never changes the decision |
 
 Critical fields: course code, audience (programme, year or semester, branches), date, start, end, venue. A deadline needs
 only audience and date. Confidence below `policy.yaml: confidence_threshold` (0.85 until frozen) goes to review, as does a
 present field with no confidence. Until certificates exist, a notice that changes another one is CONTESTED and goes to review.
+
+Fee, receipt, internship, event and generic documents are always reviewed; only academic schedules can be auto-accepted.
+
+Total checks (critical, one currency unit of rounding allowed): R15 on a fee notice, charges other than fines add to the
+total; on a receipt, subtotal (or items) + tax + service - discount = total. R16, receipt items add to the subtotal.
 
 Decisions are a snapshot taken at upload. The ledger is live, so `show` also prints the decision *now*.
