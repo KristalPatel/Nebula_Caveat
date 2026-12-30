@@ -14,7 +14,6 @@
 | 0.50 to below 0.85 | 191 | 1 |
 | below 0.50 | 75 | 8 |
 
-- Not yet verified by a person: DEV-A-21.json, DEV-A-22.json, DEV-A-23.json, DEV-A-24.json
 
 | Document | Item | Field | Expected | Got | Confidence | Decision |
 |---|---|---|---|---|---|---|
