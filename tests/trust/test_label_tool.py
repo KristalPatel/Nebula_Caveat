@@ -74,3 +74,10 @@ def test_absent_marker_and_unsupported_documents_are_allowed(tmp_path):
     label["fields"]["B01.pdf"][0]["weekday_printed"] = "<absent>"
     label["per_doc"]["B01.pdf"]["supported"] = False
     assert validate_label(label, tmp_path) == []
+
+
+def test_author_a_label_does_not_require_b_provenance(tmp_path):
+    label = complete(tmp_path)
+    label["author"] = "A"
+    label.pop("provenance")
+    assert validate_label(label, tmp_path) == []

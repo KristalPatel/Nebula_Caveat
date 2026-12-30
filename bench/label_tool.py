@@ -49,7 +49,7 @@ def _walk(o, path=""):
 
 def validate_label(label: dict, folder: Path) -> list[str]:
     errs = []
-    for key in ("case_id", "documents", "fields", "per_doc", "provenance"):
+    for key in ("case_id", "documents", "fields", "per_doc"):
         if key not in label:
             errs.append(f"missing key '{key}'")
     if errs:
@@ -57,10 +57,14 @@ def validate_label(label: dict, folder: Path) -> list[str]:
     for path, v in _walk(label):
         if v == TODO:
             errs.append(f"{path} is still TODO")
-    prov = label["provenance"]
-    for k in PROVENANCE_KEYS:
-        if not str(prov.get(k, "")).strip():
-            errs.append(f"provenance.{k} is empty")
+    if label.get("author") == "B":
+        if "provenance" not in label:
+            errs.append("missing key 'provenance'")
+        else:
+            prov = label["provenance"]
+            for k in PROVENANCE_KEYS:
+                if not str(prov.get(k, "")).strip():
+                    errs.append(f"provenance.{k} is empty")
     for d in label["documents"]:
         if not (folder / d).is_file():
             errs.append(f"document file {d} not found in {folder}")

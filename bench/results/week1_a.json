@@ -3,59 +3,59 @@
   "baseline_b0": {
    "by_group": {
     "header": [
-     49,
-     60
+     79,
+     100
     ],
     "event": [
-     54,
-     176
+     69,
+     368
     ],
     "claim": [
      0,
      17
     ]
    },
-   "correct": 103,
-   "total": 253,
-   "accuracy": 0.4071
+   "correct": 148,
+   "total": 485,
+   "accuracy": 0.3052
   },
   "without_preprocessing": {
    "by_group": {
     "header": [
-     60,
-     60
+     97,
+     100
     ],
     "event": [
-     74,
-     176
+     114,
+     368
     ],
     "claim": [
      16,
      17
     ]
    },
-   "correct": 150,
-   "total": 253,
-   "accuracy": 0.5929
+   "correct": 227,
+   "total": 485,
+   "accuracy": 0.468
   },
   "with_preprocessing": {
    "by_group": {
     "header": [
-     59,
-     60
+     99,
+     100
     ],
     "event": [
-     167,
-     176
+     360,
+     368
     ],
     "claim": [
-     16,
+     15,
      17
     ]
    },
-   "correct": 242,
-   "total": 253,
-   "accuracy": 0.9565
+   "correct": 474,
+   "total": 485,
+   "accuracy": 0.9773
   }
  },
  "docs": {
@@ -65,7 +65,7 @@
     "expected": 41,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 0.1,
+    "seconds": 0.4,
     "supported": true,
     "tags": [
      "clean",
@@ -143,7 +143,7 @@
     "expected": 11,
     "extra_events": 1,
     "extra_claims": 0,
-    "seconds": 0.0,
+    "seconds": 0.1,
     "supported": true,
     "tags": [
      "change_notice",
@@ -207,7 +207,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 0.0,
+    "seconds": 0.1,
     "supported": true,
     "tags": [
      "clean",
@@ -308,7 +308,7 @@
     "expected": 29,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.6,
+    "seconds": 0.7,
     "supported": true,
     "tags": [
      "scan",
@@ -497,7 +497,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.1,
+    "seconds": 0.1,
     "supported": true,
     "tags": [
      "photo",
@@ -644,7 +644,7 @@
     "expected": 29,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.4,
+    "seconds": 0.2,
     "supported": true,
     "tags": [
      "low_contrast",
@@ -877,7 +877,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.2,
+    "seconds": 0.2,
     "supported": true,
     "tags": [
      "scan",
@@ -890,7 +890,7 @@
       "title",
       "title",
       "सेमेस्टर परीक्षा समय-सारणी 2026-27",
-      "સેમેસ્ટર परीक्षा समय-सारणी 2026-27"
+      "સેમેસ્ટર પરીક્ષા समय-सारणी 2026-27"
      ],
      [
       "event",
@@ -1025,7 +1025,7 @@
     "expected": 11,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.4,
+    "seconds": 0.2,
     "supported": true,
     "tags": [
      "change_notice",
@@ -1089,7 +1089,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.3,
+    "seconds": 0.1,
     "supported": true,
     "tags": [
      "scan",
@@ -1230,7 +1230,7 @@
     "expected": 11,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.0,
+    "seconds": 0.1,
     "supported": true,
     "tags": [
      "change_notice",
@@ -1288,6 +1288,1435 @@
       null
      ]
     ]
+   },
+   "U1.png": {
+    "correct": 4,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.2,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "course_code",
+      "PH432",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "date",
+      "2026-11-20",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "venue",
+      "SH-5",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "course_code",
+      "HS491",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "date",
+      "2026-11-21",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "venue",
+      "SH-5",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "course_code",
+      "EE292",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "venue",
+      "CA-30",
+      null
+     ]
+    ]
+   },
+   "U2.pdf": {
+    "correct": 16,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "clean",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "Examination Schedule, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "CE291-BTECH4",
+      "start",
+      "10:00",
+      "17:11"
+     ],
+     [
+      "event",
+      "CE291-BTECH4",
+      "end",
+      "13:00",
+      "10:00"
+     ],
+     [
+      "event",
+      "CS486-BTECH4",
+      "start",
+      "14:00",
+      "20:11"
+     ],
+     [
+      "event",
+      "CS486-BTECH4",
+      "end",
+      "17:00",
+      "14:00"
+     ],
+     [
+      "event",
+      "ME158-BTECH4",
+      "start",
+      "09:30",
+      "23:11"
+     ],
+     [
+      "event",
+      "ME158-BTECH4",
+      "end",
+      "12:30",
+      "09:30"
+     ]
+    ]
+   },
+   "U3.png": {
+    "correct": 4,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.1,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "Examination Schedule, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "course_code",
+      "MS449",
+      null
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "date",
+      "2026-11-21",
+      null
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "venue",
+      "LH-301",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "course_code",
+      "HS489",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "venue",
+      "SH-5",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "course_code",
+      "PH233",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "venue",
+      "CA-31",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "course_code",
+      "ME121",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "venue",
+      "CA-12",
+      null
+     ]
+    ]
+   },
+   "U4.png": {
+    "correct": 4,
+    "expected": 35,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.5,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "course_code",
+      "CH485",
+      null
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "date",
+      "2026-11-17",
+      null
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "course_code",
+      "HS343",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "date",
+      "2026-11-19",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "venue",
+      "LH-102",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "course_code",
+      "CS145",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "date",
+      "2026-11-21",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "venue",
+      "LH-301",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "course_code",
+      "MA352",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "course_code",
+      "MS224",
+      null
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "venue",
+      "SH-5",
+      null
+     ]
+    ]
+   },
+   "U5.jpg": {
+    "correct": 4,
+    "expected": 35,
+    "extra_events": 2,
+    "extra_claims": 0,
+    "seconds": 1.2,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "photo",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "course_code",
+      "EE122",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "date",
+      "2026-11-21",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "course_code",
+      "MA482",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "venue",
+      "LH-301",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "course_code",
+      "HS265",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "venue",
+      "LH-204",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "course_code",
+      "CH128",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "date",
+      "2026-11-28",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "venue",
+      "LH-204",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "course_code",
+      "PH134",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "date",
+      "2026-11-30",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "venue",
+      "LH-204",
+      null
+     ]
+    ]
+   },
+   "U6.jpg": {
+    "correct": 7,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "photo",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "Examination Schedule, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "ME456-MSC2",
+      "start",
+      "09:30",
+      "23:11"
+     ],
+     [
+      "event",
+      "ME456-MSC2",
+      "end",
+      "12:30",
+      "09:30"
+     ],
+     [
+      "event",
+      "ME456-MSC2",
+      "venue",
+      "LH-101",
+      "AM-12"
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "course_code",
+      "MA269",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "venue",
+      "LH-102",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "course_code",
+      "EE392",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "venue",
+      "CA-31",
+      null
+     ]
+    ]
+   },
+   "U7.png": {
+    "correct": 2,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.3,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "rotated",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "ref_no",
+      "ref_no",
+      "SVNIT/Acad/EndSem/192/2026-27",
+      "SYNIT/Acad/EndSem/192/2026-07"
+     ],
+     [
+      "header",
+      "academic_year",
+      "academic_year",
+      "2026-2027",
+      "2026-2007"
+     ],
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "End Semester Examination NOTICE"
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "course_code",
+      "MA184",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "course_code",
+      "PH414",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "venue",
+      "LH-102",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "course_code",
+      "EE131",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "venue",
+      "CA-31",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "course_code",
+      "CS183",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "date",
+      "2026-11-28",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "venue",
+      "CA-12",
+      null
+     ]
+    ]
+   },
+   "U8.png": {
+    "correct": 4,
+    "expected": 35,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.3,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "NOTICE"
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "course_code",
+      "CS261",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "venue",
+      "SH-5",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "course_code",
+      "EC474",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "date",
+      "2026-11-26",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "venue",
+      "CA-31",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "course_code",
+      "MA205",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "venue",
+      "CA-31",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "course_code",
+      "HS142",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "date",
+      "2026-11-30",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "venue",
+      "LH-102",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "course_code",
+      "PH411",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "date",
+      "2026-12-03",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "venue",
+      "CA-30",
+      null
+     ]
+    ]
    }
   },
   "without_preprocessing": {
@@ -1296,7 +2725,7 @@
     "expected": 41,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 0.1,
+    "seconds": 0.0,
     "supported": true,
     "tags": [
      "clean",
@@ -1353,7 +2782,7 @@
     "expected": 29,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.0,
+    "seconds": 0.5,
     "supported": true,
     "tags": [
      "scan",
@@ -1535,7 +2964,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 0.9,
+    "seconds": 0.4,
     "supported": true,
     "tags": [
      "photo",
@@ -1675,7 +3104,7 @@
     "expected": 29,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.3,
+    "seconds": 0.5,
     "supported": true,
     "tags": [
      "low_contrast",
@@ -1872,7 +3301,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.5,
+    "seconds": 0.4,
     "supported": true,
     "tags": [
      "scan",
@@ -2013,7 +3442,7 @@
     "expected": 11,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.3,
+    "seconds": 0.4,
     "supported": true,
     "tags": [
      "change_notice",
@@ -2035,7 +3464,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.4,
+    "seconds": 0.4,
     "supported": true,
     "tags": [
      "scan",
@@ -2176,7 +3605,7 @@
     "expected": 11,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 1.1,
+    "seconds": 0.4,
     "supported": true,
     "tags": [
      "change_notice",
@@ -2184,6 +3613,1210 @@
      "gu"
     ],
     "wrong": []
+   },
+   "U1.png": {
+    "correct": 5,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "PH432-MSC1",
+      "course_code",
+      "PH432",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "date",
+      "2026-11-20",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "PH432-MSC1",
+      "venue",
+      "SH-5",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "course_code",
+      "HS491",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "date",
+      "2026-11-21",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "HS491-MSC1",
+      "venue",
+      "SH-5",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "course_code",
+      "EE292",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "EE292-MSC1",
+      "venue",
+      "CA-30",
+      null
+     ]
+    ]
+   },
+   "U2.pdf": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "clean",
+     "en"
+    ],
+    "wrong": []
+   },
+   "U3.png": {
+    "correct": 12,
+    "expected": 29,
+    "extra_events": 1,
+    "extra_claims": 0,
+    "seconds": 2.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "MS449-MBA2",
+      "course_code",
+      "MS449",
+      null
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "MS449-MBA2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "course_code",
+      "HS489",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "HS489-MBA2",
+      "venue",
+      "SH-5",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "course_code",
+      "PH233",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "PH233-MBA2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "course_code",
+      "ME121",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "ME121-MBA2",
+      "end",
+      "17:00",
+      null
+     ]
+    ]
+   },
+   "U4.png": {
+    "correct": 11,
+    "expected": 35,
+    "extra_events": 3,
+    "extra_claims": 0,
+    "seconds": 1.8,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "CH485-MSC2",
+      "course_code",
+      "CH485",
+      null
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "start",
+      "09:30",
+      "12:30"
+     ],
+     [
+      "event",
+      "CH485-MSC2",
+      "end",
+      "12:30",
+      "09:30"
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "course_code",
+      "HS343",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "date",
+      "2026-11-19",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "HS343-MSC2",
+      "venue",
+      "LH-102",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "course_code",
+      "CS145",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CS145-MSC2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "course_code",
+      "MA352",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA352-MSC2",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "course_code",
+      "MS224",
+      null
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "start",
+      "14:00",
+      "17:00"
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "end",
+      "17:00",
+      "02:00"
+     ],
+     [
+      "event",
+      "MS224-MSC2",
+      "venue",
+      "SH-5",
+      null
+     ]
+    ]
+   },
+   "U5.jpg": {
+    "correct": 5,
+    "expected": 35,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.1,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "photo",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "EE122-MBA1",
+      "course_code",
+      "EE122",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "date",
+      "2026-11-21",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "EE122-MBA1",
+      "venue",
+      "CA-30",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "course_code",
+      "MA482",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "MA482-MBA1",
+      "venue",
+      "LH-301",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "course_code",
+      "HS265",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "HS265-MBA1",
+      "venue",
+      "LH-204",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "course_code",
+      "CH128",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "date",
+      "2026-11-28",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "CH128-MBA1",
+      "venue",
+      "LH-204",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "course_code",
+      "PH134",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "date",
+      "2026-11-30",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "PH134-MBA1",
+      "venue",
+      "LH-204",
+      null
+     ]
+    ]
+   },
+   "U6.jpg": {
+    "correct": 5,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "photo",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "ME456-MSC2",
+      "course_code",
+      "ME456",
+      null
+     ],
+     [
+      "event",
+      "ME456-MSC2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "ME456-MSC2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "ME456-MSC2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "ME456-MSC2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "ME456-MSC2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "course_code",
+      "MA269",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "date",
+      "2026-11-25",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "weekday_printed",
+      "WED",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA269-MSC2",
+      "venue",
+      "LH-102",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "course_code",
+      "EE392",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "EE392-MSC2",
+      "venue",
+      "CA-31",
+      null
+     ]
+    ]
+   },
+   "U7.png": {
+    "correct": 2,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 1.2,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "rotated",
+     "en"
+    ],
+    "wrong": [
+     [
+      "header",
+      "ref_no",
+      "ref_no",
+      "SVNIT/Acad/EndSem/192/2026-27",
+      "SYNIT/Acad/EndSem/192/2026-07"
+     ],
+     [
+      "header",
+      "academic_year",
+      "academic_year",
+      "2026-2027",
+      "2026-2007"
+     ],
+     [
+      "header",
+      "title",
+      "title",
+      "End Semester Examination Time Table, Odd Semester 2026-27",
+      "End Semester Examination NOTICE"
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "course_code",
+      "MA184",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "date",
+      "2026-11-23",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "end",
+      "17:00",
+      null
+     ],
+     [
+      "event",
+      "MA184-MBA2",
+      "venue",
+      "LH-101",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "course_code",
+      "PH414",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "date",
+      "2026-11-24",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "weekday_printed",
+      "TUE",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "PH414-MBA2",
+      "venue",
+      "LH-102",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "course_code",
+      "EE131",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "date",
+      "2026-11-27",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "EE131-MBA2",
+      "venue",
+      "CA-31",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "course_code",
+      "CS183",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "date",
+      "2026-11-28",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "weekday_printed",
+      "SAT",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "CS183-MBA2",
+      "venue",
+      "CA-12",
+      null
+     ]
+    ]
+   },
+   "U8.png": {
+    "correct": 14,
+    "expected": 35,
+    "extra_events": 2,
+    "extra_claims": 0,
+    "seconds": 2.3,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": [
+     [
+      "event",
+      "CS261-MBA1",
+      "course_code",
+      "CS261",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "start",
+      "09:30",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "end",
+      "12:30",
+      null
+     ],
+     [
+      "event",
+      "CS261-MBA1",
+      "venue",
+      "SH-5",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "course_code",
+      "EC474",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "EC474-MBA1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "course_code",
+      "MA205",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "weekday_printed",
+      "FRI",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "MA205-MBA1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "course_code",
+      "HS142",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "weekday_printed",
+      "MON",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "start",
+      "10:00",
+      null
+     ],
+     [
+      "event",
+      "HS142-MBA1",
+      "end",
+      "13:00",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "course_code",
+      "PH411",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "weekday_printed",
+      "THU",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "start",
+      "14:00",
+      null
+     ],
+     [
+      "event",
+      "PH411-MBA1",
+      "end",
+      "17:00",
+      null
+     ]
+    ]
    }
   },
   "with_preprocessing": {
@@ -2249,7 +4882,7 @@
     "expected": 29,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 3.7,
+    "seconds": 2.8,
     "supported": true,
     "tags": [
      "scan",
@@ -2262,7 +4895,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 3.8,
+    "seconds": 3.2,
     "supported": true,
     "tags": [
      "photo",
@@ -2275,7 +4908,7 @@
     "expected": 29,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 3.7,
+    "seconds": 2.8,
     "supported": true,
     "tags": [
      "low_contrast",
@@ -2303,7 +4936,7 @@
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 3.8,
+    "seconds": 5.6,
     "supported": true,
     "tags": [
      "scan",
@@ -2335,11 +4968,11 @@
     ]
    },
    "A10.png": {
-    "correct": 9,
+    "correct": 8,
     "expected": 11,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 3.2,
+    "seconds": 5.1,
     "supported": true,
     "tags": [
      "change_notice",
@@ -2352,7 +4985,14 @@
       "title",
       "title",
       "परीक्षा स्थगन संबंधी सूचना",
-      "परीक्षा erm संबंधी quel"
+      "परीक्षा स्थगन संबंधी quel"
+     ],
+     [
+      "claim",
+      "claim1",
+      "old_value",
+      "2026-11-25",
+      "2028-28-24"
      ],
      [
       "claim",
@@ -2364,11 +5004,11 @@
     ]
    },
    "A11.png": {
-    "correct": 17,
+    "correct": 18,
     "expected": 23,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 4.2,
+    "seconds": 5.6,
     "supported": true,
     "tags": [
      "scan",
@@ -2381,7 +5021,7 @@
       "MA201-BTECH2",
       "date",
       "2026-11-23",
-      "2020-11-03"
+      null
      ],
      [
       "event",
@@ -2400,13 +5040,6 @@
      [
       "event",
       "CS201-BTECH2",
-      "start",
-      "10:00",
-      null
-     ],
-     [
-      "event",
-      "CS201-BTECH2",
       "end",
       "13:00",
       null
@@ -2416,7 +5049,7 @@
       "EC203-BTECH2",
       "end",
       "13:00",
-      null
+      "02:00"
      ]
     ]
    },
@@ -2425,12 +5058,124 @@
     "expected": 11,
     "extra_events": 0,
     "extra_claims": 0,
-    "seconds": 3.5,
+    "seconds": 4.8,
     "supported": true,
     "tags": [
      "change_notice",
      "photo",
      "gu"
+    ],
+    "wrong": []
+   },
+   "U1.png": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 6.5,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": []
+   },
+   "U2.pdf": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 0.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "clean",
+     "en"
+    ],
+    "wrong": []
+   },
+   "U3.png": {
+    "correct": 29,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 7.1,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": []
+   },
+   "U4.png": {
+    "correct": 35,
+    "expected": 35,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 6.8,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
+    ],
+    "wrong": []
+   },
+   "U5.jpg": {
+    "correct": 35,
+    "expected": 35,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 8.2,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "photo",
+     "en"
+    ],
+    "wrong": []
+   },
+   "U6.jpg": {
+    "correct": 23,
+    "expected": 23,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 8.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "photo",
+     "en"
+    ],
+    "wrong": []
+   },
+   "U7.png": {
+    "correct": 29,
+    "expected": 29,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 7.0,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "rotated",
+     "en"
+    ],
+    "wrong": []
+   },
+   "U8.png": {
+    "correct": 35,
+    "expected": 35,
+    "extra_events": 0,
+    "extra_claims": 0,
+    "seconds": 6.7,
+    "supported": true,
+    "tags": [
+     "unseen",
+     "scan",
+     "en"
     ],
     "wrong": []
    }
