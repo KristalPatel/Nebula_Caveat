@@ -2,6 +2,7 @@
     result = process("notice.pdf", preprocess=True)
 `preprocess=False` is the 'without preprocessing' arm of the comparison: same code, cleaning switched off."""
 from __future__ import annotations
+import os
 import re
 import time
 import unicodedata
@@ -10,7 +11,7 @@ import cv2
 import numpy as np
 from contracts.schemas import ExtractionResult
 from contracts.helpers import missing
-from . import quality as Q, preprocess as PP, ocr as OCR, text_layer as TL, tables as T, fields as F, claims as C, doctypes as D, agreement as A, textdocs as TD
+from . import quality as Q, preprocess as PP, ocr as OCR, text_layer as TL, tables as T, fields as F, claims as C, doctypes as D, agreement as A, textdocs as TD, rapid as R
 from .common import PageData, Word, group_lines
 from .intake import intake
 
@@ -50,6 +51,24 @@ def _read_image(path: str) -> np.ndarray:
     return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
 
 
+# RapidOCR reads natural photos; the denoise and contrast steps made for Tesseract damage them.
+RAPID_STEPS = ("perspective", "deskew", "upscale")
+
+
+def _use_rapid() -> bool:
+    """RapidOCR is the default. Set CAVEAT_OCR=tesseract to run the old reader for comparison."""
+    return os.environ.get("CAVEAT_OCR", "rapid").lower() == "rapid" and R.available()
+
+
+def _read_words(img: np.ndarray, use_cache: bool) -> list:
+    if _use_rapid():
+        words = R.ocr_image(img)
+        # A weak result may be a Hindi/Gujarati page or a hard image: fall back to Tesseract.
+        if len(words) >= 5 and sum(w.conf for w in words) / len(words) >= 0.8:
+            return words
+    return _ocr_adaptive(img, use_cache)
+
+
 def _ocr_adaptive(img: np.ndarray, use_cache: bool) -> list:
     """Pass 1 reads with all three languages to find the script; pass 2 re-reads with only the languages that matter,
     because Hindi/Gujarati models misread Latin letters and digits in English text (e.g. CS301 -> (5301)."""
@@ -64,18 +83,18 @@ def _ocr_page(img: np.ndarray, page_no: int, do_pre: bool, use_cache: bool, step
     steps = []
     work = img
     if do_pre:
-        work, steps, q2 = PP.preprocess(img, quality=q, steps=(steps_cfg or PP.DEFAULT_STEPS))
+        work, steps, q2 = PP.preprocess(img, quality=q, steps=(steps_cfg or (RAPID_STEPS if _use_rapid() else PP.DEFAULT_STEPS)))
         q = {**q, **{f"after_{k}": v for k, v in q2.items() if k in ("skew_deg", "contrast", "noise")}}
     ocr_img = work
     if do_pre:
         ocr_img, erased = PP.erase_lines(work) if (steps_cfg is None or 'erase_lines' in steps_cfg) else (work, False)
         if erased:
             steps = steps + ["erase_lines"]
-    words = _nfc_words(_ocr_adaptive(ocr_img, use_cache))
+    words = _nfc_words(_read_words(ocr_img, use_cache))
     gray = Q.to_gray(work)
     p = PageData(page_no, "tesseract", words, group_lines(words), [], q, steps, work)
     if steps:                                      # second attempt: the same page without cleaning
-        p.second_text = " ".join(w.text for w in _nfc_words(_ocr_adaptive(img, use_cache)))
+        p.second_text = " ".join(w.text for w in _nfc_words(_read_words(img, use_cache)))
     tbs = T.scan_tables(gray, words, page_no) or T.word_table(words, page_no)
     p.tables = tbs
     for tb in tbs:

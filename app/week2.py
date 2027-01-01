@@ -51,8 +51,14 @@ if out:
         c.metric("Conflicts", len(d["conflicts"]))
         for m in d["validation"]["messages"]:
             st.error(m)
+        ocr = [x for x in d["conflicts"] if x["kind"] == "cross_attempt"]
         for x in d["conflicts"]:
-            st.warning(x["explanation"])
+            if x["kind"] != "cross_attempt":
+                st.warning(x["explanation"])
+        if ocr:
+            with st.expander(f"{len(ocr)} OCR reading disagreements"):
+                for x in ocr:
+                    st.write(x["explanation"])
         st.dataframe([{"field": k, "value": v or "missing",
                        "confidence": d["confidence"][k],
                        "flag": "ok" if v and (d["confidence"][k] or 0) >= 0.85 else "check",

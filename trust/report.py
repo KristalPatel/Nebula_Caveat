@@ -62,7 +62,7 @@ def attempt_conflicts(r):
     out = []
     for w in r.warnings:
         m = SECOND.match(w)
-        if m:
+        if m and m.group(3) != "line not found":        # no second value is not a disagreement
             name, first, second = m.groups()
             out.append(_conflict(r.source_name, name, "cross_attempt",
                                  {"value": first, "source_name": "cleaned image", "evidence": None},

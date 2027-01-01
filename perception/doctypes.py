@@ -18,8 +18,8 @@ _RECEIPT_CUES = [r"receipt", r"invoice", r"bill\s*no", r"cash", r"sub\s*-?\s*tot
                  r"change|kembali", r"tunai"]
 
 _NUMBER = r"(?:\d{1,3}(?:[.,]\d{2,3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?!\d)"
-_CURRENCY = r"(?:Rs\.?|INR|Rp\.?|₹)"
-_AT_END = re.compile(rf"^(?P<label>.*?[^\W\d_].*?)(?:\s*[:\-]\s*|\s+){_CURRENCY}?\s*(?P<amt>{_NUMBER})\s*(?:/-)?\s*$", re.I)
+_CURRENCY = r"(?:Rs\.?|INR|Rp\.?|₹|CHF|EUR|USD|€|\$)"
+_AT_END = re.compile(rf"^(?P<label>.*?[^\W\d_].*?)(?:\s*[:\-]\s*|\s+|(?<=\d)(?=CHF|EUR|USD)){_CURRENCY}?\s*(?P<amt>{_NUMBER})\s*(?:/-)?\s*$", re.I)
 _WITH_CURRENCY = re.compile(rf"(?P<label>[^\d:.,;]{{2,50}}?)\s*[:\-]?\s*{_CURRENCY}\s*(?P<amt>{_NUMBER})(?:\s*/-)?", re.I)
 
 _SUMMARY = [("subtotal", r"sub\s*-?\s*total"), ("discount", r"disc(?:ount)?|diskon"),
@@ -46,7 +46,21 @@ def parse_amount(text: str) -> Optional[str]:
     return "".join(groups) + (f".{decimals}" if decimals else "")
 
 
+def _sums_to_total(lines: list) -> bool:
+    """Strong evidence of a bill even when few keywords survive: the priced lines add up to the total."""
+    items, totals = [], []
+    for l in lines:
+        m = _AT_END.match(l.strip())
+        value = parse_amount(m["amt"]) if m else None
+        if value is None or "." not in value:          # only money-like amounts such as 56.00
+            continue
+        (totals if re.search(r"total", m["label"], re.I) else items).append(float(value))
+    return len(items) >= 3 and any(abs(sum(items) - t) < 0.01 for t in totals)
+
+
 def looks_like_receipt(lines: list) -> bool:
+    if _sums_to_total(lines):
+        return True
     text = nfc("\n".join(lines).lower())
     cues = sum(1 for c in _RECEIPT_CUES if re.search(c, text))
     priced = sum(1 for l in lines if _AT_END.match(l.strip()))
@@ -98,7 +112,7 @@ def _receipt_fields(pages: list) -> list:
             name = next((n for n, pat in _SUMMARY if re.search(pat, label, re.I)), None)
             if name:                                   # a repeated name (two tax lines) is kept twice
                 out.append(_field(name, raw, parse_amount(raw), p, line))
-            elif not _NOT_AN_ITEM.search(label) and not N.find_dates(line.text):
+            elif (not _NOT_AN_ITEM.search(label) or re.search(r"CHF|EUR|USD|₹", line.text)) and not N.find_dates(line.text):
                 items += 1                             # the last number on an item line is its amount
                 clean = re.sub(rf"(\s+(?:x\s*)?(?:{_NUMBER}|x))+$", "", label, flags=re.I)
                 out.append(_field(f"item_{items}_name", clean, clean, p, line))
