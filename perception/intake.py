@@ -35,6 +35,8 @@ def _sniff(head: bytes) -> Optional[str]:
         return "pdf"
     if head.startswith(b"\x89PNG\r\n\x1a\n") or head.startswith(b"\xff\xd8\xff"):
         return "image"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image"
     return None
 
 
@@ -81,7 +83,7 @@ def intake(path) -> IntakeResult:
                             reason=f"This file type is not supported ({what}). Please upload a PDF, PNG, JPG, DOCX or TXT.")
     ext = p.suffix.lower()
     warn = None
-    expected = {"pdf": {".pdf"}, "image": {".png", ".jpg", ".jpeg"}}[kind]
+    expected = {"pdf": {".pdf"}, "image": {".png", ".jpg", ".jpeg", ".webp"}}[kind]
     if ext not in expected:
         warn = f"The file name ends in {ext or 'nothing'} but the content is a {kind}; read by content."
     if kind == "pdf":

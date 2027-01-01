@@ -12,6 +12,11 @@ from .confidence import score
 from .fields import ev, find_ref_tokens
 
 _HEADING = re.compile(r"\b(?:notice|circular|announcement)\b|सूचना|परिपत्र|સૂચના|પરિપત્ર", re.I)
+# wording that marks a notice even when the word "notice" is low on the page or absent
+_NOTICE_BODY = re.compile(r"hereby\s*(?:informed|notified)|this is to inform|all\s+(?:the\s+)?(?:eligible\s+)?(?:students|candidates)", re.I)
+_HEADING_LINE = re.compile(r"^.{0,30}(?:notice|circular|announcement)\s*$", re.I)
+# the amount actually payable wins over an earlier "Total" that is before tax and charges
+_PAYABLE = r"net\s*amount|amount\s*due|grand\s*total|net\s*payable|amount\s*payable"
 _INTERNSHIP = re.compile(r"\b(?:internship|placement|recruitment|stipend)\b", re.I)
 _FEE_WORD = re.compile(r"\b(?:fees?|fine|charges|deposit)\b|शुल्क|ફી", re.I)
 _RECEIPT_CUES = [r"receipt", r"invoice", r"bill\s*no", r"cash", r"sub\s*-?\s*total", r"total", r"qty", r"tax|gst|pb1|ppn",
@@ -62,17 +67,19 @@ def looks_like_receipt(lines: list) -> bool:
     if _sums_to_total(lines):
         return True
     text = nfc("\n".join(lines).lower())
-    cues = sum(1 for c in _RECEIPT_CUES if re.search(c, text))
+    cues = sum(1 for c in _RECEIPT_CUES + [_PAYABLE] if re.search(c, text))
     priced = sum(1 for l in lines if _AT_END.match(l.strip()))
-    return cues >= 2 and priced >= 2 and bool(re.search(r"total|jumlah", text))
+    return cues >= 2 and priced >= 2 and bool(re.search(rf"total|jumlah|{_PAYABLE}", text))
 
 
 def detect_type(lines: list, academic_notice: bool) -> Optional[str]:
     head = nfc(" ".join(lines[:6]))
     text = nfc(" ".join(lines))
-    if not _HEADING.search(head) and looks_like_receipt(lines):
+    notice = bool(_HEADING.search(head) or _NOTICE_BODY.search(text)
+                  or any(_HEADING_LINE.match(nfc(l.strip())) for l in lines[:14]))
+    if not notice and looks_like_receipt(lines):
         return "receipt"
-    if not (academic_notice or _HEADING.search(head)):
+    if not (academic_notice or notice):
         return None
     if _INTERNSHIP.search(text):
         return "internship"
@@ -109,7 +116,7 @@ def _receipt_fields(pages: list) -> list:
             if not m:
                 continue
             label, raw = m["label"].strip(), m["amt"]
-            name = next((n for n, pat in _SUMMARY if re.search(pat, label, re.I)), None)
+            name = "payable" if re.search(_PAYABLE, label, re.I) else next((n for n, pat in _SUMMARY if re.search(pat, label, re.I)), None)
             if name:                                   # a repeated name (two tax lines) is kept twice
                 out.append(_field(name, raw, parse_amount(raw), p, line))
             elif (not _NOT_AN_ITEM.search(label) or re.search(r"CHF|EUR|USD|₹", line.text)) and not N.find_dates(line.text):
@@ -117,6 +124,9 @@ def _receipt_fields(pages: list) -> list:
                 clean = re.sub(rf"(\s+(?:x\s*)?(?:{_NUMBER}|x))+$", "", label, flags=re.I)
                 out.append(_field(f"item_{items}_name", clean, clean, p, line))
                 out.append(_field(f"item_{items}_amount", raw, parse_amount(raw), p, line))
+    if any(f.name == "payable" for f in out):
+        names = {"total": "total_before_charges", "payable": "total"}
+        out = [f.model_copy(update={"name": names.get(f.name, f.name)}) for f in out]
     if not any(f.name == "total" for f in out):
         out.append(_absent("total"))
     return out

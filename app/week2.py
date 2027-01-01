@@ -11,7 +11,7 @@ from trust import report  # noqa: E402
 
 st.set_page_config(page_title="CAVEAT: Week 2", layout="wide")
 st.title("CAVEAT: intelligence and verification")
-files = st.file_uploader("Upload one or more documents", type=["pdf", "png", "jpg", "jpeg", "docx", "txt"],
+files = st.file_uploader("Upload one or more documents", type=["pdf", "png", "jpg", "jpeg", "webp", "docx", "txt"],
                          accept_multiple_files=True)
 pasted = st.text_area("Or paste notice text")
 

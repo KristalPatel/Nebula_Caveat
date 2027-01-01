@@ -52,7 +52,7 @@ def _read_image(path: str) -> np.ndarray:
 
 
 # RapidOCR reads natural photos; the denoise and contrast steps made for Tesseract damage them.
-RAPID_STEPS = ("perspective", "deskew", "upscale")
+RAPID_STEPS = ("deskew",)       # best on real photos: extra cleaning, upscaling and cropping all scored lower
 
 
 def _use_rapid() -> bool:
@@ -60,8 +60,20 @@ def _use_rapid() -> bool:
     return os.environ.get("CAVEAT_OCR", "rapid").lower() == "rapid" and R.available()
 
 
-def _read_words(img: np.ndarray, use_cache: bool) -> list:
-    if _use_rapid():
+def _has_indic(img: np.ndarray, use_cache: bool) -> bool:
+    """RapidOCR cannot read Devanagari or Gujarati, so look for those letters first with a quick Tesseract pass.
+    Only confidently read words count, so blurred English is not mistaken for Hindi."""
+    k = min(1.0, 1400 / max(img.shape[:2]))
+    small = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else img
+    words = OCR.ocr_image(small, "eng+hin+guj", 3, use_cache)
+    text = "".join(w.text for w in words if w.conf >= 0.6)
+    indic = len(re.findall(r"[\u0900-\u097F\u0A80-\u0AFF]", text))
+    latin = len(re.findall(r"[A-Za-z]", text))
+    return indic >= 8 and indic / (indic + latin) > 0.08      # mixed Hindi + English counts too
+
+
+def _read_words(img: np.ndarray, use_cache: bool, rapid: bool) -> list:
+    if rapid:
         words = R.ocr_image(img)
         # A weak result may be a Hindi/Gujarati page or a hard image: fall back to Tesseract.
         if len(words) >= 5 and sum(w.conf for w in words) / len(words) >= 0.8:
@@ -79,22 +91,28 @@ def _ocr_adaptive(img: np.ndarray, use_cache: bool) -> list:
 
 
 def _ocr_page(img: np.ndarray, page_no: int, do_pre: bool, use_cache: bool, steps_cfg=None) -> PageData:
+    rapid = _use_rapid() and not _has_indic(img, use_cache)
+    turned = 0.0
+    if do_pre and rapid:
+        img, turned = R.straighten(img)
     q = Q.measure(img)
     steps = []
     work = img
     if do_pre:
-        work, steps, q2 = PP.preprocess(img, quality=q, steps=(steps_cfg or (RAPID_STEPS if _use_rapid() else PP.DEFAULT_STEPS)))
+        work, steps, q2 = PP.preprocess(img, quality=q, steps=(steps_cfg or (RAPID_STEPS if rapid else PP.DEFAULT_STEPS)))
         q = {**q, **{f"after_{k}": v for k, v in q2.items() if k in ("skew_deg", "contrast", "noise")}}
+    if turned:
+        steps = [f"straighten({turned})"] + steps
     ocr_img = work
-    if do_pre:
+    if do_pre and not rapid:      # erasing table lines cuts letters apart for RapidOCR
         ocr_img, erased = PP.erase_lines(work) if (steps_cfg is None or 'erase_lines' in steps_cfg) else (work, False)
         if erased:
             steps = steps + ["erase_lines"]
-    words = _nfc_words(_read_words(ocr_img, use_cache))
+    words = _nfc_words(_read_words(ocr_img, use_cache, rapid))
     gray = Q.to_gray(work)
-    p = PageData(page_no, "tesseract", words, group_lines(words), [], q, steps, work)
+    p = PageData(page_no, "paddle" if rapid else "tesseract", words, group_lines(words), [], q, steps, work)
     if steps:                                      # second attempt: the same page without cleaning
-        p.second_text = " ".join(w.text for w in _nfc_words(_read_words(img, use_cache)))
+        p.second_text = " ".join(w.text for w in _nfc_words(_read_words(img, use_cache, rapid)))
     tbs = T.scan_tables(gray, words, page_no) or T.word_table(words, page_no)
     p.tables = tbs
     for tb in tbs:
@@ -172,11 +190,11 @@ def page_images(path, preprocess: bool = True) -> dict:
     return out
 
 
-def process(path, preprocess: bool = True, use_cache: bool = True, steps=None) -> ExtractionResult:
+def process(path, preprocess: bool = True, use_cache: bool = True, steps=None, sink=None) -> ExtractionResult:
     t0 = time.time()
     name = Path(str(path)).name
     try:
-        return _process(str(path), name, preprocess, use_cache, t0, steps)
+        return _process(str(path), name, preprocess, use_cache, t0, steps, sink)
     except Exception as e:  # noqa: BLE001  never crash the caller
         sha = ""
         try:
@@ -187,7 +205,7 @@ def process(path, preprocess: bool = True, use_cache: bool = True, steps=None) -
         return _empty(sha, name, f"The file could not be processed ({type(e).__name__}). It was not guessed.", t0)
 
 
-def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, steps_cfg=None) -> ExtractionResult:
+def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, steps_cfg=None, sink=None) -> ExtractionResult:
     it = intake(path)
     if not it.ok:
         return _empty(it.sha256, name, it.reason or "The file could not be read.", t0)
@@ -206,6 +224,8 @@ def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, ste
                     pages.append(_ocr_page(_render_pdf_page(path, i), i + 1, do_pre, use_cache, steps_cfg))
     else:
         pages.append(_ocr_page(_read_image(path), 1, do_pre, use_cache, steps_cfg))
+    if sink is not None:                # template matching needs the words and their positions
+        sink.extend(pages)
     full = "\n".join(l.text for p in pages for l in p.lines)
     if len(full.strip()) < 15 and it.kind in ("text", "docx"):
         return _empty(it.sha256, name, "This text is too short to be a notice or receipt, so it is not supported.", t0)
@@ -241,7 +261,8 @@ def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, ste
     steps = sorted({s for p in pages for s in p.steps})
     if steps:
         warnings.append("preprocessing applied: " + ", ".join(steps))
-    engine = "native" if all(p.source == "native" for p in pages) else "tesseract"
+    engine = ("native" if all(p.source == "native" for p in pages)
+              else "paddle" if any(p.source == "paddle" for p in pages) else "tesseract")
     if not events and not claims and not values:
         warnings.append("no events, values or change claims were found")
     result = ExtractionResult(doc_id=it.sha256, source_name=name, supported=True, language=lang, script=script,
@@ -251,6 +272,12 @@ def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, ste
     A.adjust(result, pages)
     result.seconds = round(time.time() - t0, 3)
     return result
+
+
+def process_record(path, **kwargs) -> dict:
+    """The whole pipeline for one file: extraction, template, rules and route."""
+    from .record import build
+    return build(path, **kwargs)
 
 
 if __name__ == "__main__":

@@ -67,7 +67,7 @@ def main() -> None:
     st.title("CAVEAT: check a document")
     upload_tab, paste_tab = st.tabs(["Upload a file", "Paste text"])
     with upload_tab:
-        up = st.file_uploader("Notice or receipt", type=["pdf", "png", "jpg", "jpeg", "docx", "txt"])
+        up = st.file_uploader("Notice or receipt", type=["pdf", "png", "jpg", "jpeg", "webp", "docx", "txt"])
     with paste_tab:
         pasted = st.text_area("Paste the message or notice", height=200)
     if up is not None:

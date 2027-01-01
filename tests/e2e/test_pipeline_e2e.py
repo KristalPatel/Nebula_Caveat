@@ -105,7 +105,7 @@ def test_deadline_notice_with_incomplete_audience_goes_to_review(dev, conn):
 def test_scanned_image_is_read_and_stored(dev, conn):
     o = run.ingest(dev / "A05.png", conn)
     assert o.status == "ingested" and o.events > 0 and o.decision in ("AUTO_ACCEPT", "REVIEW")
-    assert db.get_extraction(conn, o.doc_id)["engine"] == "tesseract"
+    assert db.get_extraction(conn, o.doc_id)["engine"] in ("tesseract", "paddle")
 
 
 # ---------------------------------------------------------------- inputs that must be rejected clearly
