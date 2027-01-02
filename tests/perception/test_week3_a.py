@@ -1,6 +1,7 @@
 """Week 3 (A): templates, batch, WebP. A fake LLM is used, so Ollama is not needed."""
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -64,7 +65,8 @@ def test_batch_failures_duplicates_and_resume(tmp_path):
 
     def fake(path):
         seen.append(path)
-        return {"route": "HUMAN_REVIEW"}
+        name = Path(path).name           # storage needs an id and a name for each record
+        return {"doc_id": f"test-{name}", "source_name": name, "route": "HUMAN_REVIEW"}
 
     s = batch.run(str(folder), db, process=fake)
     assert (s["review"], s["failed"], s["duplicates"], len(seen)) == (1, 1, 1, 1)
@@ -82,3 +84,13 @@ def test_fee_sum_mismatch_is_reported():
     from perception.record import fee_sum_problem
     assert fee_sum_problem({"tuition_fee": 8000, "lab_fee": 1000, "total": 9500})
     assert fee_sum_problem({"tuition_fee": 8000, "lab_fee": 1000, "total": 9000}) is None
+
+
+def test_impossible_date_becomes_null(tmp_path):
+    from contracts.helpers import present
+    from contracts.schemas import ExtractionResult
+    from perception import pipeline
+    res = pipeline._empty("x", "x.png", "test", 0.0)
+    res.issue_date = present("99/08/2025", "2025-99-08", 0.9, "test")
+    out = pipeline._drop_impossible_dates(res)
+    assert out.issue_date.value is None and "impossible date" in out.issue_date.confidence_reason

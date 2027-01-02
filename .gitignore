@@ -1,0 +1,26 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Application caches
+.cache/
+
+# Database files
+*.db
+
+# Secrets and environment variables
+.env
+.env.*
+
+# Raw data
+data/raw/
+
+# Week 3 batch output
+caveat_batch.db
+errors.csv
+samples/
+samples_labels.json
+*.lnk

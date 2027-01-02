@@ -2,7 +2,6 @@
 from __future__ import annotations
 from contracts.helpers import present, missing
 from contracts.schemas import DocField
-from trust.rules import run_rules
 from . import pipeline, templates as TP, llm as LLM
 from .fields import ev
 
@@ -50,22 +49,32 @@ def _router():
 
 def build(path, ask=None, use_cache: bool = True) -> dict:
     pages: list = []
+    from trust.assess import assess_with_context     # imported here: trust already imports the pipeline
     res = pipeline.process(path, use_cache=use_cache, sink=pages)
+    if not res.supported and str(path).lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".pdf")):
+        again: list = []                               # cleaning can ruin a clean image (as trust.report does)
+        raw = pipeline.process(path, use_cache=use_cache, preprocess=False, sink=again)
+        if raw.supported:
+            res, pages = raw, again
+            res.warnings.append("read without image preprocessing (the cleaned image was rejected)")
     lines = [l for p in pages for l in p.lines]
-    notes, used, template = [], None, None
+    notes, used, template, issue = [], None, None, None
 
     if lines and res.doc_type in (None, "receipt", "fee"):
         known = TP.load_all()
         template, ambiguous = TP.match(lines, known, "ACTIVE")
         if ambiguous:
+            issue = "ambiguous"
             notes.append("ambiguous_template: the document resembles more than one template")
         elif template is None:
             waiting, _ = TP.match(lines, known, "DRAFT")
+            issue = "draft" if waiting else "no_match"
             if waiting:                                  # one draft per format, no second LLM call
                 notes.append(f"template_awaiting_approval: {waiting['template_id']}")
             elif any(any(c.isdigit() for c in l.text) for l in lines) and len(lines) >= 4:
                 try:
                     new, problems = TP.draft(lines, res.source_name, ask)
+                    issue = "draft" if new else "no_match"
                     notes.append(f"template_awaiting_approval: {new['template_id']}" if new else
                                  "template_rejected_by_check: " + "; ".join(problems[:3]))
                 except LLM.LLMUnavailable as e:
@@ -90,7 +99,9 @@ def build(path, ask=None, use_cache: bool = True) -> dict:
         notes.append("multiple_receipts: this image seems to hold more than one receipt; upload them one at a time")
     have = {f.name for f in res.fields if f.value is not None}
     need = list(template["fields"]) if template else REQUIRED.get(res.doc_type, [])
-    failed = [r for r in run_rules(res) if r.status == "fail" and r.severity == "critical"]   # R08 etc. are warnings
+    assessment = assess_with_context(res)
+    # every failed rule counts, except R08 (reference number) on bills, which often have none
+    failed = [r for r in assessment.rules if r.status == "fail" and not (r.rule_id == "R08" and res.doc_type == "receipt")]
     record = {
         "doc_id": res.doc_id, "source_name": res.source_name, "doc_type": res.doc_type,
         "supported": res.supported, "unsupported_reason": res.unsupported_reason,
@@ -98,7 +109,8 @@ def build(path, ask=None, use_cache: bool = True) -> dict:
         "confidence": {f.name: f.confidence for f in res.fields},
         "evidence": {f.name: f.evidence.model_dump(mode="json") for f in res.fields if f.evidence},
         "validation": {"status": "FAILED" if failed else "PASSED", "failed_rules": [r.rule_id for r in failed]},
-        "conflicts": [r.message for r in failed],
+        "conflicts": [r.message for r in failed] + [str(c.get("explanation") or c) for c in assessment.conflicts],
+        "assessment_reasons": assessment.reasons, "template_issue": issue,
         "missing_required": [n for n in need if n not in have],
         "uncertain_fields": [f.name for f in res.fields if f.value is not None and f.confidence < UNCERTAIN_BELOW],
         "template": used, "template_notes": notes, "warnings": res.warnings,

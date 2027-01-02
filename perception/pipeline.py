@@ -194,7 +194,7 @@ def process(path, preprocess: bool = True, use_cache: bool = True, steps=None, s
     t0 = time.time()
     name = Path(str(path)).name
     try:
-        return _process(str(path), name, preprocess, use_cache, t0, steps, sink)
+        return _drop_impossible_dates(_process(str(path), name, preprocess, use_cache, t0, steps, sink))
     except Exception as e:  # noqa: BLE001  never crash the caller
         sha = ""
         try:
@@ -272,6 +272,20 @@ def _process(path: str, name: str, do_pre: bool, use_cache: bool, t0: float, ste
     A.adjust(result, pages)
     result.seconds = round(time.time() - t0, 3)
     return result
+
+
+def _drop_impossible_dates(res: ExtractionResult) -> ExtractionResult:
+    """A month of 99 or a year of 0303 is a misreading, not a date: make it null and say why.
+    Dates such as 31 February are left alone, so rule R02 can still report them."""
+    def bad(f):
+        m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", str(f.value or ""))
+        return bool(m) and not (1900 <= int(m[1]) <= 2100 and 1 <= int(m[2]) <= 12 and 1 <= int(m[3]) <= 31)
+    for f in [res.issue_date] + [e.date for e in res.events]:
+        if bad(f):
+            res.warnings.append(f"impossible date read and removed: {f.value}")
+            f.confidence_reason = f"impossible date: {f.value}"
+            f.value, f.state, f.confidence = None, "unreadable", 0.0
+    return res
 
 
 def process_record(path, **kwargs) -> dict:
