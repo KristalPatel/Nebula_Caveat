@@ -1,0 +1,47 @@
+{
+  "template_id": "tpl_b9de96f1",
+  "version": 1,
+  "status": "ACTIVE",
+  "match_labels": [
+    "Slip Ref",
+    "Student ID",
+    "Teaching Component",
+    "Workshop Component",
+    "Book Component",
+    "Net Payable"
+  ],
+  "fields": {
+    "receipt_no": {
+      "label": "Slip Ref",
+      "type": "text",
+      "rule": "text to the right of the label"
+    },
+    "roll_number": {
+      "label": "Student ID",
+      "type": "text",
+      "rule": "text to the right of the label"
+    },
+    "tuition_fee": {
+      "label": "Teaching Component",
+      "type": "amount",
+      "rule": "text to the right of the label"
+    },
+    "lab_fee": {
+      "label": "Workshop Component",
+      "type": "amount",
+      "rule": "text to the right of the label"
+    },
+    "library_fee": {
+      "label": "Book Component",
+      "type": "amount",
+      "rule": "text to the right of the label"
+    },
+    "total": {
+      "label": "Net Payable",
+      "type": "amount",
+      "rule": "text to the right of the label"
+    }
+  },
+  "created_from": "c_0001.png",
+  "approved_by": "Lenovo"
+}
